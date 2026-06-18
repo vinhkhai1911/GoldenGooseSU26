@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle + ' | Golden Goose'}">Danh mục | Golden Goose</title>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+<main class="dashboard-shell narrow-shell">
+    <nav class="topbar">
+        <div>
+            <p class="eyebrow">Admin</p>
+            <h1 th:text="${pageTitle}">Thêm danh mục</h1>
+        </div>
+        <div class="toolbar-actions">
+            <a class="secondary-link ghost-link" th:href="@{/admin/danh-muc}">Danh sách</a>
+            <form th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit">Đăng xuất</button>
+            </form>
+        </div>
+    </nav>
+
+    <section class="content-panel">
+        <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+        <form class="entity-form" th:action="@{${formAction}}" th:object="${danhMuc}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <label for="tenDanhMuc">Tên danh mục</label>
+            <input id="tenDanhMuc" th:field="*{tenDanhMuc}" type="text" maxlength="150"
+                   placeholder="Ví dụ: Nike, Adidas, Jordan" required autofocus>
+
+            <label class="checkbox-field" for="trangThai">
+                <input id="trangThai" th:field="*{trangThai}" type="checkbox">
+                <span>Đang hoạt động</span>
+            </label>
+
+            <div class="form-actions">
+                <button type="submit">Lưu danh mục</button>
+                <a class="secondary-link ghost-link" th:href="@{/admin/danh-muc}">Hủy</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

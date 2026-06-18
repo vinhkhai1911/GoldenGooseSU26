@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Danh mục | Golden Goose</title>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+<main class="dashboard-shell">
+    <nav class="topbar">
+        <div>
+            <p class="eyebrow">Admin</p>
+            <h1>Quản lý danh mục</h1>
+        </div>
+        <div class="toolbar-actions">
+            <a class="secondary-link ghost-link" th:href="@{/admin}">Dashboard</a>
+            <a class="secondary-link ghost-link" th:href="@{/admin/danh-muc/lich-su}">Lịch sử đã xóa</a>
+            <a class="secondary-link" th:href="@{/admin/danh-muc/them}">Thêm danh mục</a>
+            <form th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit">Đăng xuất</button>
+            </form>
+        </div>
+    </nav>
+
+    <section class="content-panel">
+        <div class="alert success" th:if="${success}" th:text="${success}"></div>
+        <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+        <form class="search-form" th:action="@{/admin/danh-muc}" method="get">
+            <label for="keyword">Tìm kiếm</label>
+            <div class="search-row">
+                <input id="keyword" name="keyword" type="search" placeholder="Nhập tên danh mục"
+                       th:value="${keyword}">
+                <button type="submit">Tìm</button>
+                <a class="secondary-link ghost-link" th:href="@{/admin/danh-muc}">Làm mới</a>
+            </div>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tên danh mục</th>
+                    <th>Trạng thái</th>
+                    <th class="action-col">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(danhMucs)}">
+                    <td colspan="4" class="empty-state">Chưa có danh mục nào.</td>
+                </tr>
+                <tr th:each="danhMuc : ${danhMucs}">
+                    <td th:text="${danhMuc.id}">1</td>
+                    <td th:text="${danhMuc.tenDanhMuc}">Nike</td>
+                    <td>
+                        <span class="status-pill active" th:if="${danhMuc.dangHoatDong}">Hoạt động</span>
+                        <span class="status-pill inactive" th:unless="${danhMuc.dangHoatDong}">Ngừng</span>
+                    </td>
+                    <td>
+                        <div class="row-actions">
+                            <a class="secondary-link small-link"
+                               th:href="@{/admin/danh-muc/{id}/sua(id=${danhMuc.id})}">Sửa</a>
+                            <form th:action="@{/admin/danh-muc/{id}/xoa(id=${danhMuc.id})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <button class="danger-button" type="submit">Xóa</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>

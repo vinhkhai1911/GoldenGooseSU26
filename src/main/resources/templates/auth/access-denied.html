@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Không có quyền | Golden Goose</title>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+<main class="status-shell">
+    <section class="status-card">
+        <p class="eyebrow">403</p>
+        <h1>Không có quyền truy cập</h1>
+        <p>Tài khoản hiện tại chưa được cấp quyền vào khu vực này.</p>
+        <div class="actions">
+            <a class="secondary-link" th:href="@{/dashboard}">Về trang phù hợp</a>
+            <form th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit">Đăng xuất</button>
+            </form>
+        </div>
+    </section>
+</main>
+</body>
+</html>

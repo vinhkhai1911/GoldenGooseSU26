@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle + ' | Golden Goose'}">Sản phẩm chi tiết | Golden Goose</title>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+<main class="dashboard-shell narrow-shell">
+    <nav class="topbar">
+        <div>
+            <p class="eyebrow">Admin</p>
+            <h1 th:text="${pageTitle}">Thêm sản phẩm chi tiết</h1>
+        </div>
+        <div class="toolbar-actions">
+            <a class="secondary-link ghost-link" th:href="@{/admin/san-pham-chi-tiet}">Quay lại</a>
+            <a class="secondary-link ghost-link" th:href="@{/admin}">Dashboard</a>
+        </div>
+    </nav>
+
+    <section class="content-panel">
+        <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+        <form class="entity-form" th:action="@{${formAction}}" th:object="${form}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+            <label for="idSanPham">Sản phẩm</label>
+            <select id="idSanPham" th:field="*{idSanPham}" required>
+                <option value="">-- Chọn sản phẩm --</option>
+                <option th:each="sanPham : ${sanPhams}"
+                        th:value="${sanPham.id}"
+                        th:text="${sanPham.tenSanPham}">
+                    Giày Air Force 1 07
+                </option>
+            </select>
+
+            <label for="idKichThuoc">Size</label>
+            <select id="idKichThuoc" th:field="*{idKichThuoc}" required>
+                <option value="">-- Chọn size --</option>
+                <option th:each="kichThuoc : ${kichThuocs}"
+                        th:value="${kichThuoc.id}"
+                        th:text="${kichThuoc.tenKichThuoc}">
+                    40
+                </option>
+            </select>
+
+            <label for="idMauSac">Màu sắc</label>
+            <select id="idMauSac" th:field="*{idMauSac}" required>
+                <option value="">-- Chọn màu sắc --</option>
+                <option th:each="mauSac : ${mauSacs}"
+                        th:value="${mauSac.id}"
+                        th:text="${mauSac.tenMau}">
+                    Trắng
+                </option>
+            </select>
+
+            <label for="idKieuDang">Kiểu dáng</label>
+            <select id="idKieuDang" th:field="*{idKieuDang}" required>
+                <option value="">-- Chọn kiểu dáng --</option>
+                <option th:each="kieuDang : ${kieuDangs}"
+                        th:value="${kieuDang.id}"
+                        th:text="${kieuDang.tenKieuDang}">
+                    Cổ thấp
+                </option>
+            </select>
+
+            <label for="soLuong">Số lượng</label>
+            <input id="soLuong" th:field="*{soLuong}" type="number" min="0" max="1000000" step="1"
+                   placeholder="Ví dụ: 20" required>
+
+            <label for="giaBan">Giá bán</label>
+            <input id="giaBan" th:field="*{giaBan}" type="number" min="1" max="9999999999999999.99" step="0.01"
+                   placeholder="Ví dụ: 2700000" required>
+
+            <label class="checkbox-field" for="trangThai">
+                <input id="trangThai" th:field="*{trangThai}" type="checkbox">
+                Hoạt động
+            </label>
+
+            <div class="form-actions">
+                <button type="submit">Lưu</button>
+                <a class="secondary-link ghost-link" th:href="@{/admin/san-pham-chi-tiet}">Hủy</a>
+            </div>
+        </form>
+    </section>
+</main>
+</body>
+</html>

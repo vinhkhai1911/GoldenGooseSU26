@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nhân viên | Golden Goose</title>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+<main class="dashboard-shell">
+    <nav class="topbar">
+        <div>
+            <p class="eyebrow">Nhân viên</p>
+            <h1>Trang làm việc</h1>
+        </div>
+        <form th:action="@{/logout}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <button type="submit">Đăng xuất</button>
+        </form>
+    </nav>
+
+    <section class="dashboard-grid">
+        <article>
+            <span>Tài khoản</span>
+            <strong th:text="${currentUser.hoTen}">Nhân viên</strong>
+            <p th:text="${currentUser.username}">nhanvien@beesport.com</p>
+        </article>
+        <article>
+            <span>Quyền</span>
+            <strong>NHÂN VIÊN</strong>
+            <p>Truy cập khu vực xử lý nghiệp vụ bán hàng.</p>
+        </article>
+        <article>
+            <span>Khu vực</span>
+            <strong>Vận hành</strong>
+            <p>Theo dõi sản phẩm, đơn hàng và hỗ trợ khách hàng.</p>
+        </article>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lịch sử xóa danh mục | Golden Goose</title>
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+<main class="dashboard-shell">
+    <nav class="topbar">
+        <div>
+            <p class="eyebrow">Admin</p>
+            <h1>Lịch sử danh mục đã xóa</h1>
+        </div>
+        <div class="toolbar-actions">
+            <a class="secondary-link ghost-link" th:href="@{/admin/danh-muc}">Danh mục</a>
+            <a class="secondary-link ghost-link" th:href="@{/admin}">Dashboard</a>
+            <form th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <button type="submit">Đăng xuất</button>
+            </form>
+        </div>
+    </nav>
+
+    <section class="content-panel">
+        <form class="search-form" th:action="@{/admin/danh-muc/lich-su}" method="get">
+            <label for="keyword">Tìm kiếm</label>
+            <div class="search-row">
+                <input id="keyword" name="keyword" type="search" placeholder="Tên danh mục hoặc người xóa"
+                       th:value="${keyword}">
+                <button type="submit">Tìm</button>
+                <a class="secondary-link ghost-link" th:href="@{/admin/danh-muc/lich-su}">Làm mới</a>
+            </div>
+        </form>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID log</th>
+                    <th>ID cũ</th>
+                    <th>Tên danh mục</th>
+                    <th>Người xóa</th>
+                    <th>Thời gian xóa</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(histories)}">
+                    <td colspan="5" class="empty-state">Chưa có lịch sử xóa danh mục.</td>
+                </tr>
+                <tr th:each="history : ${histories}">
+                    <td th:text="${history.id()}">1</td>
+                    <td th:text="${history.idDanhMucCu()}">6</td>
+                    <td th:text="${history.tenDanhMuc()}">Nike</td>
+                    <td th:text="${history.nguoiXoa()}">admin@beesport.com</td>
+                    <td th:text="${#temporals.format(history.ngayXoa(), 'dd/MM/yyyy HH:mm')}">17/06/2026 16:30</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+</body>
+</html>
