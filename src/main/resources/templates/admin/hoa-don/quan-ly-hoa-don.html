@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý hóa đơn | Golden Goose</title>
+  <link rel="stylesheet" th:href="@{/css/auth.css}">
+  <style>
+    /* CSS nội bộ bổ sung cho bảng và tab lọc */
+    .order-container {
+      background-color: #fff;
+      padding: 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+      margin-top: 20px;
+    }
+    .filter-tabs {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .filter-tabs a {
+      padding: 8px 16px;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      text-decoration: none;
+      color: #4a5568;
+      font-size: 14px;
+      font-weight: 500;
+      transition: all 0.2s;
+    }
+    .filter-tabs a:hover {
+      background-color: #f7fafc;
+    }
+    .filter-tabs a.active {
+      background-color: #000;
+      color: #fff;
+      border-color: #000;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    th, td {
+      padding: 14px 16px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+    }
+    th {
+      background-color: #f8fafc;
+      color: #64748b;
+      font-weight: 600;
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    /* Phối màu cho các trạng thái */
+    .badge-cho_xac_nhan { background-color: #fef3c7; color: #d97706; }
+    .badge-da_xac_nhan { background-color: #e0e7ff; color: #4338ca; }
+    .badge-dang_giao { background-color: #ffedd5; color: #ea580c; }
+    .badge-da_giao { background-color: #dcfce3; color: #166534; }
+    .badge-huy { background-color: #fee2e2; color: #b91c1c; }
+
+    .action-link {
+      color: #2563eb;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .action-link:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+<main class="dashboard-shell">
+  <nav class="topbar">
+    <div>
+      <p class="eyebrow"><a th:href="@{/admin}" style="color: inherit; text-decoration: none;">&larr; Quay lại Dashboard</a></p>
+      <h1>Quản lý Hóa Đơn</h1>
+    </div>
+  </nav>
+
+  <div class="order-container">
+    <div class="filter-tabs">
+      <a th:href="@{/admin/hoa-don(trangThai='TAT_CA')}" th:classappend="${trangThaiHienTai == 'TAT_CA' ? 'active' : ''}">Tất cả</a>
+      <a th:href="@{/admin/hoa-don(trangThai='CHO_XAC_NHAN')}" th:classappend="${trangThaiHienTai == 'CHO_XAC_NHAN' ? 'active' : ''}">Chờ xác nhận</a>
+      <a th:href="@{/admin/hoa-don(trangThai='DA_XAC_NHAN')}" th:classappend="${trangThaiHienTai == 'DA_XAC_NHAN' ? 'active' : ''}">Đã xác nhận</a>
+      <a th:href="@{/admin/hoa-don(trangThai='DANG_GIAO')}" th:classappend="${trangThaiHienTai == 'DANG_GIAO' ? 'active' : ''}">Đang giao</a>
+      <a th:href="@{/admin/hoa-don(trangThai='DA_GIAO')}" th:classappend="${trangThaiHienTai == 'DA_GIAO' ? 'active' : ''}">Đã giao</a>
+    </div>
+
+    <table>
+      <thead>
+      <tr>
+        <th>Mã HĐ</th>
+        <th>Khách hàng</th>
+        <th>Ngày tạo</th>
+        <th>Tổng tiền</th>
+        <th>Trạng thái</th>
+        <th>Thao tác</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr th:each="hd : ${danhSachHoaDon}">
+        <td th:text="'#' + ${hd.idHoaDon}">#1</td>
+        <td th:text="${hd.tenKhachHang}">Nguyễn Văn A</td>
+        <td th:text="${hd.ngayTaoFormatted}">23/06/2026</td>
+        <td th:text="${#numbers.formatDecimal(hd.tongTien, 0, 'COMMA', 0, 'POINT')} + ' đ'">1,000,000 đ</td>
+        <td>
+                        <span th:class="'badge badge-' + ${#strings.toLowerCase(hd.trangThaiDon)}"
+                              th:text="${hd.trangThaiDon}">CHO_XAC_NHAN</span>
+        </td>
+        <td>
+          <a th:href="@{/admin/hoa-don/{id}(id=${hd.idHoaDon})}" class="action-link">Chi tiết</a>
+        </td>
+      </tr>
+
+      <tr th:if="${#lists.isEmpty(danhSachHoaDon)}">
+        <td colspan="6" style="text-align: center; padding: 30px; color: #a0aec0;">
+          Không tìm thấy hóa đơn nào trong trạng thái này.
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</main>
+</body>
+</html>

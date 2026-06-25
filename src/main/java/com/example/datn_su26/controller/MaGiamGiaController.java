@@ -5,6 +5,7 @@ import com.example.datn_su26.entity.MaGiamGia;
 import com.example.datn_su26.repository.MaGiamGiaRepository;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -160,13 +161,23 @@ public class MaGiamGiaController {
         entity.setGiaTriGiamToiDa(form.getGiaTriGiamToiDa());
         entity.setGiaTriToiThieu(form.getGiaTriToiThieu());
         entity.setSoLuong(form.getSoLuong());
-        entity.setNgayBatDau(parseDateTime(form.getNgayBatDau()));
-        entity.setNgayKetThuc(parseDateTime(form.getNgayKetThuc()));
+        entity.setNgayBatDau(
+                parseDateTime(form.getNgayBatDau())
+                        .atZone(ZoneId.systemDefault())
+                        .toInstant()
+                            );
+
+        entity.setNgayKetThuc(
+                parseDateTime(form.getNgayKetThuc())
+                        .atZone(ZoneId.systemDefault())
+                        .toInstant()
+                             );
         entity.setTrangThai(Boolean.TRUE.equals(form.getTrangThai()));
     }
 
     private MaGiamGiaForm entityToForm(MaGiamGia entity) {
         MaGiamGiaForm form = new MaGiamGiaForm();
+
         form.setId(entity.getId());
         form.setMaCode(entity.getMaCode());
         form.setKieuGiamGia(entity.getKieuGiamGia());
@@ -175,12 +186,25 @@ public class MaGiamGiaController {
         form.setGiaTriToiThieu(entity.getGiaTriToiThieu());
         form.setSoLuong(entity.getSoLuong());
         form.setTrangThai(entity.getTrangThai());
+
         if (entity.getNgayBatDau() != null) {
-            form.setNgayBatDau(entity.getNgayBatDau().format(DT_FORMATTER));
+            form.setNgayBatDau(
+                    LocalDateTime.ofInstant(
+                            entity.getNgayBatDau(),
+                            ZoneId.systemDefault()
+                                           ).format(DT_FORMATTER)
+                              );
         }
+
         if (entity.getNgayKetThuc() != null) {
-            form.setNgayKetThuc(entity.getNgayKetThuc().format(DT_FORMATTER));
+            form.setNgayKetThuc(
+                    LocalDateTime.ofInstant(
+                            entity.getNgayKetThuc(),
+                            ZoneId.systemDefault()
+                                           ).format(DT_FORMATTER)
+                               );
         }
+
         return form;
     }
 
