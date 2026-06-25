@@ -8,6 +8,7 @@ public class DatnSu26Application {
 
     public static void main(String[] args) {
         SpringApplication.run(DatnSu26Application.class, args);
+        System.out.println("Server is running...");
     }
 
 }
