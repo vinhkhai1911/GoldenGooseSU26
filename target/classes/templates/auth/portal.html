@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golden Goose</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+<main class="status-shell">
+    <section class="status-card portal-card">
+        <span class="customer-brand"><i class="bi bi-gem"></i> Golden Goose Sneaker</span>
+        <h1>Chọn luồng đăng nhập</h1>
+        <p class="muted">Admin, Nhân viên và Khách hàng dùng 3 luồng riêng để tránh đăng nhập nhầm quyền.</p>
+
+        <div class="alert success" th:if="${param.logout}">
+            <i class="bi bi-check-circle"></i> Bạn đã đăng xuất thành công.
+        </div>
+
+        <div class="portal-actions">
+            <a class="portal-option" th:href="@{/admin/dang-nhap}">
+                <i class="bi bi-shield-lock"></i>
+                <span>Quản trị hệ thống</span>
+                <strong>Admin</strong>
+                <small>Đăng nhập tài khoản Admin để quản trị toàn bộ hệ thống.</small>
+            </a>
+            <a class="portal-option" th:href="@{/nhan-vien/dang-nhap}">
+                <i class="bi bi-person-badge"></i>
+                <span>Khu làm việc</span>
+                <strong>Nhân viên</strong>
+                <small>Đăng nhập tài khoản Nhân viên để xử lý nghiệp vụ bán hàng.</small>
+            </a>
+            <a class="portal-option" th:href="@{/mua-hang/dang-nhap}">
+                <i class="bi bi-bag-heart"></i>
+                <span>Mua hàng sneaker</span>
+                <strong>Khách hàng</strong>
+                <small>Đăng nhập tài khoản Khách hàng để mua hàng và theo dõi đơn.</small>
+            </a>
+        </div>
+    </section>
+</main>
+</body>
+</html>

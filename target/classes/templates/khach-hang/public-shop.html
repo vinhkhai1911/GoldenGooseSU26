@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Golden Goose | Sneaker định hình cá tính</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/shop.css}">
+</head>
+<body>
+<main class="shop-shell">
+    <div class="gg-announce">Miễn phí đổi trả trong 30 ngày · Giao nhanh toàn quốc · <strong>Bộ sưu tập mới đã lên kệ</strong></div>
+
+    <nav class="shop-topbar">
+        <a class="brand-mark" th:href="@{/mua-hang/san-pham(clientKey=${clientKey})}"><i class="bi bi-gem"></i> Golden Goose</a>
+        <div class="shop-nav">
+            <a class="active" th:href="@{/mua-hang/san-pham(clientKey=${clientKey})}"><i class="bi bi-grid"></i> Sản phẩm</a>
+            <a class="cart-link" th:href="@{/khach-hang/gio-hang(clientKey=${clientKey})}">
+                <i class="bi bi-bag"></i> Giỏ hàng
+            </a>
+            <a th:href="@{/khach-hang(clientKey=${clientKey})}" th:if="${loggedInCustomer}">
+                <i class="bi bi-person-circle"></i> Tài khoản
+            </a>
+            <a th:href="@{/mua-hang/dang-nhap(clientKey=${clientKey})}" th:unless="${loggedInCustomer}">
+                <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
+            </a>
+            <a th:href="@{/mua-hang/dang-ky(clientKey=${clientKey})}" th:unless="${loggedInCustomer}">
+                <i class="bi bi-person-plus"></i> Đăng ký
+            </a>
+        </div>
+    </nav>
+
+    <div class="store-main">
+        <!-- Hero -->
+        <header class="store-hero">
+            <div class="store-hero-inner">
+                <p class="eyebrow">Golden Goose Sneaker</p>
+                <h1>Mang trên chân, in vào cá tính</h1>
+                <p>Không chỉ là một đôi giày — đó là tuyên ngôn phong cách của bạn. Khám phá bộ sưu tập sneaker được tuyển chọn kỹ lưỡng.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-light btn-pill" href="#products"><i class="bi bi-bag"></i> Mua ngay</a>
+                    <a class="btn btn-outline-light btn-pill" th:unless="${loggedInCustomer}"
+                       th:href="@{/mua-hang/dang-ky(clientKey=${clientKey})}">Tạo tài khoản</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Benefits strip -->
+        <section class="store-section">
+            <div class="benefits">
+                <div class="benefit"><i class="bi bi-truck"></i><div><strong>Giao nhanh toàn quốc</strong><span>2-5 ngày làm việc</span></div></div>
+                <div class="benefit"><i class="bi bi-arrow-repeat"></i><div><strong>Đổi trả 30 ngày</strong><span>Miễn phí &amp; dễ dàng</span></div></div>
+                <div class="benefit"><i class="bi bi-shield-check"></i><div><strong>Chính hãng 100%</strong><span>Cam kết chất lượng</span></div></div>
+                <div class="benefit"><i class="bi bi-headset"></i><div><strong>Hỗ trợ 24/7</strong><span>Luôn sẵn sàng</span></div></div>
+            </div>
+        </section>
+
+        <!-- Promo banner (image) -->
+        <section class="store-section">
+            <div class="promo-banner"
+                 style="background-image:url('https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&amp;fit=crop&amp;w=1600&amp;q=70');">
+                <div class="promo-content">
+                    <p class="eyebrow">Bộ sưu tập mới</p>
+                    <h2>Bứt phá giới hạn</h2>
+                    <p>Những thiết kế icon, phối màu độc bản — sẵn sàng cho mọi bước chân của bạn.</p>
+                    <a class="btn btn-light btn-pill" href="#products"><i class="bi bi-fire"></i> Khám phá ngay</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Shop by category tiles -->
+        <section class="store-section">
+            <div class="store-section-head">
+                <h2>Mua theo danh mục</h2>
+                <a class="link-more" th:href="@{/mua-hang/san-pham(clientKey=${clientKey})}">Xem tất cả</a>
+            </div>
+            <div class="cat-tiles">
+                <a class="cat-tile" th:each="cat : ${categories}"
+                   th:href="@{/mua-hang/san-pham(keyword=${cat.tenDanhMuc}, clientKey=${clientKey})}">
+                    <span class="ct-kicker">Bộ sưu tập</span>
+                    <h3 th:text="${cat.tenDanhMuc}">Nike</h3>
+                    <span class="ct-go">Khám phá <i class="bi bi-arrow-right"></i></span>
+                </a>
+                <a class="cat-tile" th:if="${#lists.isEmpty(categories)}"
+                   th:href="@{/mua-hang/san-pham(clientKey=${clientKey})}">
+                    <span class="ct-kicker">Bộ sưu tập</span>
+                    <h3>Tất cả sneaker</h3>
+                    <span class="ct-go">Khám phá <i class="bi bi-arrow-right"></i></span>
+                </a>
+            </div>
+        </section>
+
+        <div class="store-section">
+            <div class="alert success" th:if="${success}" th:text="${success}" style="margin-top: 20px;"></div>
+            <div class="alert error" th:if="${error}" th:text="${error}" style="margin-top: 20px;"></div>
+
+            <!-- Category chips -->
+            <div class="store-section-head">
+                <h2>Danh mục</h2>
+            </div>
+            <div class="cat-chips">
+                <a class="cat-chip" th:classappend="${#strings.isEmpty(keyword)} ? ' is-active'"
+                   th:href="@{/mua-hang/san-pham(clientKey=${clientKey})}">Tất cả</a>
+                <a class="cat-chip" th:each="cat : ${categories}"
+                   th:href="@{/mua-hang/san-pham(keyword=${cat.tenDanhMuc}, clientKey=${clientKey})}"
+                   th:classappend="${keyword != null and keyword == cat.tenDanhMuc} ? ' is-active'"
+                   th:text="${cat.tenDanhMuc}">Nike</a>
+            </div>
+
+            <!-- Products -->
+            <div class="store-section-head" id="products">
+                <h2 th:text="${#strings.isEmpty(keyword)} ? 'Sản phẩm nổi bật' : ('Kết quả cho: ' + keyword)">Sản phẩm nổi bật</h2>
+                <form class="store-search" th:action="@{/mua-hang/san-pham}" method="get">
+                    <input type="hidden" name="clientKey" th:value="${clientKey}">
+                    <i class="bi bi-search muted"></i>
+                    <input name="keyword" type="search" placeholder="Tìm sneaker, danh mục, màu..." th:value="${keyword}">
+                    <button class="btn btn-gold" type="submit">Tìm</button>
+                </form>
+            </div>
+
+            <div class="product-grid">
+                <div class="empty-state card" th:if="${#lists.isEmpty(productCards)}" style="grid-column: 1 / -1;">
+                    <i class="bi bi-emoji-frown"></i>
+                    <h2>Chưa có sản phẩm phù hợp</h2>
+                    <p class="muted">Bạn thử từ khóa khác hoặc quay lại sau nhé.</p>
+                </div>
+
+                <article class="product-card" th:each="card : ${productCards}">
+                    <a class="pc-media" th:href="@{/mua-hang/san-pham/{id}(id=${card.sanPham.id}, clientKey=${clientKey})}">
+                        <span class="pc-badge"
+                              th:if="${card.sanPham.giaGoc != null and card.giaBan != null and card.giaBan.compareTo(card.sanPham.giaGoc) > 0}">Mới</span>
+                        <span class="pc-placeholder" th:unless="${productImages.get(card.sanPham.id) != null}"><i class="bi bi-image"></i></span>
+                        <img th:if="${productImages.get(card.sanPham.id) != null}"
+                             th:src="${productImages.get(card.sanPham.id)}"
+                             th:alt="${card.sanPham.tenSanPham}">
+                        <span class="pc-cta">
+                            <span class="btn btn-light btn-block btn-pill">Chọn mua</span>
+                        </span>
+                    </a>
+                    <div class="pc-body">
+                        <p class="pc-cat" th:text="${card.sanPham.danhMuc != null ? card.sanPham.danhMuc.tenDanhMuc : 'Sneaker'}">Nike</p>
+                        <a class="pc-name" th:href="@{/mua-hang/san-pham/{id}(id=${card.sanPham.id}, clientKey=${clientKey})}"
+                           th:text="${card.sanPham.tenSanPham}">Giày Air Jordan 1 High</a>
+                        <p class="pc-price" th:if="${card.giaBan != null}"
+                           th:text="${'từ ' + #numbers.formatDecimal(card.giaBan, 0, 'COMMA', 0, 'POINT') + ' đ'}">từ 2,700,000 đ</p>
+                        <p class="pc-price muted" th:unless="${card.giaBan != null}">Chưa có giá</p>
+                    </div>
+                </article>
+            </div>
+        </div>
+
+        <!-- Video banner -->
+        <section class="store-section" style="margin-top: 56px;">
+            <div class="video-banner">
+                <div class="vb-fallback"></div>
+                <video autoplay muted loop playsinline
+                       poster="https://images.unsplash.com/photo-1600185365926-3a2ce3cdb9eb?auto=format&amp;fit=crop&amp;w=1600&amp;q=70">
+                    <source th:src="@{/videos/banner.mp4}" type="video/mp4">
+                </video>
+                <div class="promo-content">
+                    <p class="eyebrow">Golden Goose Motion</p>
+                    <h2>Chuyển động cùng phong cách</h2>
+                    <p>Mỗi đôi sneaker là một câu chuyện. Xem bộ sưu tập đang chuyển động và tìm đôi của riêng bạn.</p>
+                    <a class="btn btn-light btn-pill" th:href="@{/mua-hang/san-pham(clientKey=${clientKey})}">
+                        <i class="bi bi-play-circle"></i> Mua bộ sưu tập
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dual promo banners -->
+        <section class="store-section" style="margin-top: 18px;">
+            <div class="promo-grid">
+                <div class="promo-banner"
+                     style="background-image:url('https://images.unsplash.com/photo-1595950653106-6c9ebd614d3a?auto=format&amp;fit=crop&amp;w=1000&amp;q=70');">
+                    <div class="promo-content" style="padding: 36px 40px;">
+                        <p class="eyebrow">Thể thao</p>
+                        <h2>Năng lượng mỗi ngày</h2>
+                        <a class="btn btn-light btn-pill" th:href="@{/mua-hang/san-pham(clientKey=${clientKey})}">Xem ngay</a>
+                    </div>
+                </div>
+                <div class="promo-banner align-right"
+                     style="background-image:url('https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&amp;fit=crop&amp;w=1000&amp;q=70');">
+                    <div class="promo-content" style="padding: 36px 40px;">
+                        <p class="eyebrow">Đường phố</p>
+                        <h2>Chất riêng của bạn</h2>
+                        <a class="btn btn-light btn-pill" th:href="@{/mua-hang/san-pham(clientKey=${clientKey})}">Xem ngay</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="store-footer">
+            <div class="store-footer-inner">
+                <div>
+                    <p class="brand-mark"><i class="bi bi-gem"></i> Golden Goose</p>
+                    <p style="max-width: 280px; margin-top: 10px;">Sneaker tuyển chọn cho người định hình phong cách riêng.</p>
+                </div>
+                <div>
+                    <h4>Mua sắm</h4>
+                    <a th:href="@{/mua-hang/san-pham(clientKey=${clientKey})}">Tất cả sản phẩm</a>
+                    <a th:href="@{/khach-hang/gio-hang(clientKey=${clientKey})}">Giỏ hàng</a>
+                    <a th:href="@{/khach-hang/don-hang(clientKey=${clientKey})}">Đơn hàng của tôi</a>
+                </div>
+                <div>
+                    <h4>Tài khoản</h4>
+                    <a th:href="@{/mua-hang/dang-nhap(clientKey=${clientKey})}" th:unless="${loggedInCustomer}">Đăng nhập</a>
+                    <a th:href="@{/mua-hang/dang-ky(clientKey=${clientKey})}" th:unless="${loggedInCustomer}">Đăng ký</a>
+                    <a th:href="@{/khach-hang(clientKey=${clientKey})}" th:if="${loggedInCustomer}">Trang cá nhân</a>
+                </div>
+            </div>
+            <div class="store-footer-bottom">© 2026 Golden Goose Sneaker · Đồ án tốt nghiệp</div>
+        </footer>
+    </div>
+</main>
+    <div th:replace="~{fragments/customer-chat :: customerChat}"></div>
+    <script th:src="@{/js/customer-chat.js}"></script>
+    <script th:src="@{/js/portal-tab-session.js}"></script>
+</body>
+</html>

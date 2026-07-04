@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng nhập | Golden Goose</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/auth.css}">
+</head>
+<body>
+<main class="auth-shell">
+    <section class="brand-panel" aria-label="Golden Goose">
+        <span class="brand-mark"><i class="bi bi-gem"></i> Golden Goose</span>
+        <p class="eyebrow">Golden Goose Sneaker</p>
+        <h1> Mang Trên Chân, In Vào Cá Tính</h1>
+        <p>Golden Goose không tạo ra những đôi giày vô hồn. Chúng tôi tạo ra cá tính — thứ định nghĩa bạn giữa đám đông. Đăng nhập, nếu bạn thuộc về thế giới này.</p>
+    </section>
+
+    <section class="login-card">
+        <h2>Đăng nhập</h2>
+        <p class="muted">Thế Giới Riêng Của Bạn Đang Chờ</p>
+
+        <div class="alert error" th:if="${param.error}">
+            <i class="bi bi-exclamation-triangle"></i> Email hoặc mật khẩu không đúng, hoặc tài khoản đã bị khóa.
+        </div>
+        <div class="alert success" th:if="${param.registered}">
+            <i class="bi bi-check-circle"></i> Đăng ký tài khoản thành công. Bạn đăng nhập để mua hàng nhé.
+        </div>
+        <div class="alert success" th:if="${param.reset}">
+            <i class="bi bi-check-circle"></i> Đổi mật khẩu thành công. Vui lòng đăng nhập lại.
+        </div>
+        <div class="alert success" th:if="${param.logout}">
+            <i class="bi bi-check-circle"></i> Bạn đã đăng xuất thành công.
+        </div>
+        <div class="alert error" th:if="${param.required}">
+            <i class="bi bi-exclamation-triangle"></i> Vui lòng đăng nhập hoặc đăng ký để thêm sản phẩm vào giỏ hàng.
+        </div>
+
+        <form th:action="@{/login}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <input id="shoppingClientKey" type="hidden" name="clientKey" th:value="${clientKey}">
+
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="username" required autofocus>
+
+            <label for="password">Mật khẩu</label>
+            <input id="password" name="password" type="password" autocomplete="current-password" required>
+
+            <button class="btn btn-gold btn-block" type="submit">Đăng nhập</button>
+        </form>
+
+        <div class="actions">
+            <a class="secondary-link ghost-link" data-shopping-link th:href="@{/mua-hang/dang-ky(clientKey=${clientKey})}"><i class="bi bi-person-plus"></i> Đăng ký tài khoản</a>
+            <a class="secondary-link ghost-link" data-shopping-link th:href="@{/mua-hang/quen-mat-khau(clientKey=${clientKey})}"><i class="bi bi-key"></i> Quên mật khẩu</a>
+            <a class="secondary-link ghost-link" data-shopping-link th:href="@{/mua-hang/san-pham(clientKey=${clientKey})}"><i class="bi bi-bag"></i> Xem sản phẩm</a>
+        </div>
+    </section>
+</main>
+<script>
+    (function () {
+        var paramName = 'clientKey';
+        var params = new URLSearchParams(window.location.search);
+
+        // Always mint a fresh, unique clientKey for each visit to the login page.
+        // Tabs in the same browser share one JSESSIONID, so reusing a clientKey
+        // inherited from the URL (or derived from the session id) would make a
+        // second login overwrite the first tab's authentication context. A unique
+        // key per login gives every tab its own context slot, so different
+        // accounts stay logged in independently and survive a page refresh.
+        function mintClientKey() {
+            return window.crypto && window.crypto.randomUUID
+                ? window.crypto.randomUUID()
+                : Date.now().toString(36) + Math.random().toString(36).substring(2);
+        }
+
+        function applyClientKey(nextKey) {
+            key = nextKey;
+            params.set(paramName, key);
+            window.history.replaceState(null, '', window.location.pathname + '?' + params.toString() + window.location.hash);
+
+            var input = document.getElementById('shoppingClientKey');
+            if (input) {
+                input.value = key;
+            }
+        }
+
+        var key = mintClientKey();
+        applyClientKey(key);
+
+        var loginForm = document.querySelector('form');
+        if (loginForm) {
+            loginForm.addEventListener('submit', function () {
+                applyClientKey(mintClientKey());
+            });
+        }
+
+        document.querySelectorAll('[data-shopping-link]').forEach(function (link) {
+            var href = link.getAttribute('href');
+            if (!href) {
+                return;
+            }
+            var url = new URL(href, window.location.origin);
+            if (url.origin === window.location.origin && !url.searchParams.get(paramName)) {
+                url.searchParams.set(paramName, key);
+                link.href = url.pathname + url.search + url.hash;
+            }
+        });
+    })();
+</script>
+</body>
+</html>

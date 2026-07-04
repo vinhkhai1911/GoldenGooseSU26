@@ -1,0 +1,322 @@
+/* ===================================================================
+   Golden Goose — Admin / Nhân viên area. Dark sidebar + topbar +
+   content area. Dùng cùng với base.css. Mỗi trang admin lặp lại
+   cùng cấu trúc .admin-shell / .admin-sidebar / .admin-topbar.
+   =================================================================== */
+
+.admin-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 260px 1fr;
+}
+
+.admin-sidebar {
+    background: var(--gg-ink);
+    color: rgba(255, 255, 255, .82);
+    padding: 24px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+}
+
+.admin-sidebar .brand-mark {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-family: var(--gg-font-heading);
+    font-weight: 700;
+    font-size: 17px;
+    padding: 6px 10px 22px;
+}
+
+.admin-sidebar .brand-mark i {
+    color: var(--gg-gold);
+    font-size: 20px;
+}
+
+.admin-sidebar .nav-group-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    color: rgba(255, 255, 255, .35);
+    padding: 16px 10px 6px;
+}
+
+.admin-sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: var(--gg-radius-sm);
+    color: rgba(255, 255, 255, .78);
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.admin-sidebar a i {
+    width: 18px;
+    text-align: center;
+    color: rgba(255, 255, 255, .55);
+}
+
+.admin-sidebar a:hover {
+    background: rgba(255, 255, 255, .08);
+    color: #fff;
+    text-decoration: none;
+}
+
+.admin-sidebar a.active {
+    background: var(--gg-gold);
+    color: var(--gg-gold-contrast);
+}
+
+.admin-sidebar a.active i {
+    color: var(--gg-gold-contrast);
+}
+
+.admin-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.admin-topbar {
+    background: var(--gg-surface);
+    border-bottom: 1px solid var(--gg-line);
+    padding: 16px 32px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+
+.admin-topbar h1 {
+    font-size: 19px;
+    margin: 0;
+}
+
+.admin-topbar .breadcrumb {
+    font-size: 12px;
+    color: var(--gg-muted);
+    text-transform: uppercase;
+    letter-spacing: .06em;
+}
+
+.admin-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.admin-user .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--gg-gold-soft);
+    color: var(--gg-gold-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-family: var(--gg-font-heading);
+}
+
+.admin-user .name {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+}
+
+.admin-user .role {
+    font-size: 12px;
+    color: var(--gg-muted);
+}
+
+.admin-content {
+    padding: 28px 32px 56px;
+    flex: 1;
+}
+
+.dashboard-section {
+    margin-bottom: 28px;
+}
+
+.section-heading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 18px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.section-heading h2 {
+    margin: 0;
+    font-family: var(--gg-font-heading);
+    font-size: 22px;
+}
+
+.section-heading .muted {
+    max-width: 560px;
+}
+
+.revenue-summary-grid {
+    margin-bottom: 18px;
+}
+
+.monthly-stat-table td:not(:first-child),
+.monthly-stat-table th:not(:first-child) {
+    text-align: right;
+}
+
+/* dashboard cards (admin/dashboard.html, nhan-vien/dashboard.html) */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 18px;
+}
+
+.dashboard-grid article {
+    background: var(--gg-surface);
+    border: 1px solid var(--gg-line);
+    border-radius: var(--gg-radius);
+    padding: 20px;
+    box-shadow: var(--gg-shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    transition: box-shadow .2s ease, transform .15s ease;
+}
+
+.dashboard-grid article:hover {
+    box-shadow: var(--gg-shadow);
+    transform: translateY(-2px);
+}
+
+.dashboard-grid article > span {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--gg-gold-dark);
+    font-weight: 700;
+}
+
+.dashboard-grid article strong {
+    font-family: var(--gg-font-heading);
+    font-size: 18px;
+}
+
+.card-link {
+    margin-top: 10px;
+    font-weight: 600;
+    font-size: 13px;
+}
+
+/* image gallery (san-pham/anh.html) */
+.image-card {
+    background: var(--gg-surface);
+    border: 1px solid var(--gg-line);
+    border-radius: var(--gg-radius);
+    padding: 14px;
+    box-shadow: var(--gg-shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.image-card img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    border-radius: var(--gg-radius-sm);
+    background: var(--gg-bg);
+}
+
+.image-card > p {
+    font-size: 11px;
+    color: var(--gg-muted);
+    word-break: break-all;
+    margin: 0;
+}
+
+.image-update-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    border-top: 1px dashed var(--gg-line);
+    padding-top: 10px;
+}
+
+/* POS / ban-hang-tai-quay */
+.pos-layout {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr;
+    gap: 22px;
+    align-items: start;
+}
+
+.pos-qr-box {
+    margin-top: 14px;
+    padding: 16px;
+    border: 1px dashed var(--gg-line-strong);
+    border-radius: var(--gg-radius-sm);
+    text-align: center;
+    background: var(--gg-bg);
+}
+
+.pos-qr-box img {
+    margin: 10px auto 0;
+    max-width: 200px;
+}
+
+@media (max-width: 1080px) {
+    .admin-shell {
+        grid-template-columns: 220px 1fr;
+    }
+
+    .pos-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 860px) {
+    .admin-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-sidebar {
+        position: relative;
+        height: auto;
+        flex-direction: row;
+        overflow-x: auto;
+        align-items: center;
+        gap: 6px;
+        padding: 14px 16px;
+    }
+
+    .admin-sidebar .brand-mark {
+        padding: 0 12px 0 0;
+    }
+
+    .admin-sidebar .nav-group-label {
+        display: none;
+    }
+
+    .admin-sidebar a span {
+        display: none;
+    }
+
+    .admin-content, .admin-topbar {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+}

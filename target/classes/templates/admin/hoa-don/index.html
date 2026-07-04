@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hóa đơn | Golden Goose</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <div class="brand-mark"><i class="bi bi-gem"></i> Golden Goose</div>
+        <p class="nav-group-label">Tổng quan</p>
+        <a th:href="@{/admin}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+        <p class="nav-group-label">Danh mục &amp; sản phẩm</p>
+        <a th:href="@{/admin/danh-muc}"><i class="bi bi-tags"></i><span>Danh mục</span></a>
+        <a th:href="@{/admin/san-pham}"><i class="bi bi-box-seam"></i><span>Sản phẩm</span></a>
+        <a th:href="@{/admin/san-pham-chi-tiet}"><i class="bi bi-grid-3x3-gap"></i><span>Biến thể sản phẩm</span></a>
+        <a th:href="@{/admin/kich-thuoc}"><i class="bi bi-rulers"></i><span>Size</span></a>
+        <a th:href="@{/admin/mau-sac}"><i class="bi bi-palette"></i><span>Màu sắc</span></a>
+        <a th:href="@{/admin/kieu-dang}"><i class="bi bi-bounding-box"></i><span>Kiểu dáng</span></a>
+        <p class="nav-group-label">Kinh doanh</p>
+        <a th:href="@{/admin/khach-hang}"><i class="bi bi-people"></i><span>Khách hàng</span></a>
+        <a th:href="@{/admin/nhan-vien}"><i class="bi bi-person-badge"></i><span>Nhân viên</span></a>
+        <a th:href="@{/admin/gio-hang}"><i class="bi bi-cart3"></i><span>Giỏ hàng</span></a>
+        <a class="active" th:href="@{/admin/hoa-don}"><i class="bi bi-receipt"></i><span>Hóa đơn</span></a>
+        <a th:href="@{/admin/ma-giam-gia}"><i class="bi bi-percent"></i><span>Mã giảm giá</span></a>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <div>
+                <p class="breadcrumb">Admin</p>
+                <h1>Quản lý hóa đơn</h1>
+            </div>
+            <div class="admin-user">
+                <a class="btn btn-gold btn-sm" th:href="@{/admin/hoa-don/them}"><i class="bi bi-plus-lg"></i> Thêm hóa đơn</a>
+                <form th:action="@{/logout}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="portal" value="management">
+                    <button class="btn btn-ghost" type="submit" title="Đăng xuất"><i class="bi bi-box-arrow-right"></i></button>
+                </form>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div class="alert success" th:if="${success}" th:text="${success}"></div>
+            <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+            <form class="search-form" th:action="@{/admin/hoa-don}" method="get">
+                <div style="flex: 1;">
+                    <label for="keyword"><i class="bi bi-search"></i> Tìm kiếm</label>
+                    <input id="keyword" name="keyword" type="search" placeholder="Tên khách hàng, email hoặc trạng thái"
+                           th:value="${keyword}">
+                </div>
+                <div style="min-width: 180px;">
+                    <label for="loaiHoaDon"><i class="bi bi-funnel"></i> Phân loại</label>
+                    <select id="loaiHoaDon" name="loaiHoaDon">
+                        <option th:each="type : ${invoiceTypeOptions.entrySet()}"
+                                th:value="${type.key}"
+                                th:selected="${type.key == loaiHoaDon}"
+                                th:text="${type.value}">
+                            Tất cả
+                        </option>
+                    </select>
+                </div>
+                <button class="btn btn-gold" type="submit">Tìm</button>
+                <a class="btn btn-secondary" th:href="@{/admin/hoa-don}">Làm mới</a>
+            </form>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Phân loại</th>
+                        <th>Khách hàng</th>
+                        <th>Email</th>
+                        <th>Mã giảm giá</th>
+                        <th>Tổng tiền</th>
+                        <th>Thanh toán</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th class="action-col">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(hoaDons)}">
+                        <td colspan="10" class="empty-state">Chưa có hóa đơn nào.</td>
+                    </tr>
+                    <tr th:each="hoaDon : ${hoaDons}">
+                        <td th:text="${hoaDon.id}">1</td>
+                        <td>
+                            <span th:class="${hoaDon.muaOnline} ? 'status-pill warning' : 'status-pill neutral'"
+                                  th:text="${hoaDon.loaiHoaDonHienThi}">Mua online</span>
+                        </td>
+                        <td th:text="${hoaDon.tenNguoiNhanHienThi != null ? hoaDon.tenNguoiNhanHienThi : 'Khách lẻ'}">Nguyễn Văn A</td>
+                        <td th:text="${hoaDon.emailNguoiNhanHienThi != null ? hoaDon.emailNguoiNhanHienThi : 'Chưa có'}">khach@example.com</td>
+                        <td th:text="${hoaDon.maGiamGia != null ? hoaDon.maGiamGia.maCode : 'Không áp dụng'}">WELCOME10</td>
+                        <td th:text="${hoaDon.tongTien != null ? #numbers.formatDecimal(hoaDon.tongTien, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">
+                            2,700,000 đ
+                        </td>
+                        <td>
+                            <span th:text="${hoaDon.phuongThucThanhToanHienThi}">Trả bằng tiền mặt</span>
+                            <br>
+                            <small class="muted" th:text="${hoaDon.trangThaiThanhToanHienThi}">Chưa thanh toán</small>
+                        </td>
+                        <td>
+                            <span th:class="${hoaDon.trangThaiDon == 'HUY' or hoaDon.trangThaiDon == 'HOAN_TRA'} ? 'status-pill inactive' : 'status-pill active'"
+                                  th:text="${hoaDon.trangThaiHienThi}">Chờ xác nhận</span>
+                        </td>
+                        <td th:text="${hoaDon.ngayTao != null ? #temporals.format(hoaDon.ngayTao, 'dd/MM/yyyy HH:mm') : 'Chưa có'}">
+                            19/06/2026 10:00
+                        </td>
+                        <td class="action-col">
+                            <div class="row-actions">
+                                <a class="btn btn-sm btn-secondary"
+                                   th:href="@{/admin/hoa-don/{id}/chi-tiet(id=${hoaDon.id})}">Chi tiết</a>
+                                <a class="btn btn-sm btn-secondary"
+                                   th:if="${hoaDon.trangThaiDon != 'HOAN_THANH'}"
+                                   th:href="@{/admin/hoa-don/{id}/sua(id=${hoaDon.id})}">Sửa trạng thái</a>
+                                <span class="muted" th:if="${hoaDon.trangThaiDon == 'HOAN_THANH'}">Khách đã nhận hàng</span>
+                                <form th:action="@{/admin/hoa-don/{id}/xoa(id=${hoaDon.id})}" method="post">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                    <button class="btn btn-sm btn-danger" type="submit">Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+    <script th:src="@{/js/portal-tab-session.js}"></script>
+</body>
+</html>

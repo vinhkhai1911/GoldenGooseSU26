@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin | Golden Goose</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <div class="brand-mark"><i class="bi bi-gem"></i> Golden Goose</div>
+        <p class="nav-group-label">Tổng quan</p>
+        <a class="active" th:href="@{/admin}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+        <a th:href="@{/admin/thong-ke}"><i class="bi bi-bar-chart-line"></i><span>Thống kê</span></a>
+        <p class="nav-group-label">Danh mục &amp; sản phẩm</p>
+        <a th:href="@{/admin/danh-muc}"><i class="bi bi-tags"></i><span>Danh mục</span></a>
+        <a th:href="@{/admin/san-pham}"><i class="bi bi-box-seam"></i><span>Sản phẩm</span></a>
+        <a th:href="@{/admin/san-pham-chi-tiet}"><i class="bi bi-grid-3x3-gap"></i><span>Biến thể sản phẩm</span></a>
+        <a th:href="@{/admin/kich-thuoc}"><i class="bi bi-rulers"></i><span>Size</span></a>
+        <a th:href="@{/admin/mau-sac}"><i class="bi bi-palette"></i><span>Màu sắc</span></a>
+        <a th:href="@{/admin/kieu-dang}"><i class="bi bi-bounding-box"></i><span>Kiểu dáng</span></a>
+        <p class="nav-group-label">Kinh doanh</p>
+        <a th:href="@{/nhan-vien/ban-hang-tai-quay}"><i class="bi bi-shop"></i><span>Bán hàng tại quầy</span></a>
+        <a th:href="@{/admin/khach-hang}"><i class="bi bi-people"></i><span>Khách hàng</span></a>
+        <a th:href="@{/admin/nhan-vien}"><i class="bi bi-person-badge"></i><span>Nhân viên</span></a>
+        <a th:href="@{/admin/gio-hang}"><i class="bi bi-cart3"></i><span>Giỏ hàng</span></a>
+        <a th:href="@{/admin/hoa-don}"><i class="bi bi-receipt"></i><span>Hóa đơn</span></a>
+        <a th:href="@{/admin/ma-giam-gia}"><i class="bi bi-percent"></i><span>Mã giảm giá</span></a>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <div>
+                <p class="breadcrumb">Admin</p>
+                <h1>Trang quản trị</h1>
+            </div>
+            <div class="admin-user">
+                <div class="avatar" th:text="${#strings.substring(currentUser.hoTen, 0, 1)}">A</div>
+                <div>
+                    <div class="name" th:text="${currentUser.hoTen}">Admin</div>
+                    <div class="role" th:text="${currentUser.username}">admin@beesport.com</div>
+                </div>
+                <form th:action="@{/logout}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="portal" value="management">
+                    <button class="btn btn-ghost" type="submit" title="Đăng xuất"><i class="bi bi-box-arrow-right"></i></button>
+                </form>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <section class="dashboard-grid">
+                <article>
+                    <span>Quyền</span>
+                    <strong>ADMIN</strong>
+                    <p class="muted">Toàn quyền quản lý hệ thống bán giày.</p>
+                </article>
+                <article>
+                    <span><i class="bi bi-shop"></i> Bán hàng</span>
+                    <strong>Tại quầy</strong>
+                    <p class="muted">Admin có quyền tạo hóa đơn, thêm sản phẩm và thanh toán tại quầy giống nhân viên.</p>
+                    <a class="card-link" th:href="@{/nhan-vien/ban-hang-tai-quay}">Mở bán tại quầy →</a>
+                </article>
+                <article>
+                    <span><i class="bi bi-bar-chart-line"></i> Thống kê</span>
+                    <strong>Doanh thu</strong>
+                    <p class="muted">Xem thống kê theo tháng, tách riêng phí sản phẩm và phí vận chuyển.</p>
+                    <a class="card-link" th:href="@{/admin/thong-ke}">Mở thống kê →</a>
+                </article>
+                <article>
+                    <span><i class="bi bi-tags"></i> Danh mục</span>
+                    <strong>Thương hiệu</strong>
+                    <p class="muted">Quản lý các danh mục giày như Nike, Adidas, Jordan.</p>
+                    <a class="card-link" th:href="@{/admin/danh-muc}">Mở danh mục →</a>
+                </article>
+                <article>
+                    <span><i class="bi bi-box-seam"></i> Sản phẩm</span>
+                    <strong>Giày sneaker</strong>
+                    <p class="muted">Quản lý tên sản phẩm, danh mục, giá gốc và trạng thái bán.</p>
+                    <a class="card-link" th:href="@{/admin/san-pham}">Mở sản phẩm →</a>
+                </article>
+                <article>
+                    <span><i class="bi bi-grid-3x3-gap"></i> Sản phẩm chi tiết</span>
+                    <strong>Biến thể giày</strong>
+                    <p class="muted">Quản lý size, màu sắc, kiểu dáng, số lượng tồn và giá bán.</p>
+                    <a class="card-link" th:href="@{/admin/san-pham-chi-tiet}">Mở chi tiết →</a>
+                </article>
+                <article>
+                    <span><i class="bi bi-rulers"></i> Size</span>
+                    <strong>Kích thước</strong>
+                    <p class="muted">Quản lý size giày như 39, 40, 41, 42.</p>
+                    <a class="card-link" th:href="@{/admin/kich-thuoc}">Mở size →</a>
+                </article>
+                <article>
+                    <span><i class="bi bi-palette"></i> Màu sắc</span>
+                    <strong>Bảng màu</strong>
+                    <p class="muted">Quản lý màu giày như Trắng, Đen, Đỏ Đen.</p>
+                    <a class="card-link" th:href="@{/admin/mau-sac}">Mở màu sắc →</a>
+                </article>
+                <article>
+                    <span><i class="bi bi-bounding-box"></i> Kiểu dáng</span>
+                    <strong>Form giày</strong>
+                    <p class="muted">Quản lý kiểu dáng như Cổ thấp, Cổ cao.</p>
+                    <a class="card-link" th:href="@{/admin/kieu-dang}">Mở kiểu dáng →</a>
+                </article>
+                <article>
+                    <span><i class="bi bi-people"></i> Khách hàng</span>
+                    <strong>Tài khoản mua hàng</strong>
+                    <p class="muted">Quản lý danh sách, tìm kiếm, khóa, khôi phục và xóa tài khoản khách hàng.</p>
+                    <a class="card-link" th:href="@{/admin/khach-hang}">Mở khách hàng →</a>
+                </article>
+                <article>
+                    <span><i class="bi bi-person-badge"></i> Nhân viên</span>
+                    <strong>Tài khoản quản lý</strong>
+                    <p class="muted">Quản lý danh sách, tìm kiếm, thêm, sửa, khóa, khôi phục và xóa tài khoản nhân viên.</p>
+                    <a class="card-link" th:href="@{/admin/nhan-vien}">Mở nhân viên →</a>
+                </article>
+                <article>
+                    <span><i class="bi bi-cart3"></i> Giỏ hàng</span>
+                    <strong>Giỏ mua sneaker</strong>
+                    <p class="muted">Quản lý giỏ hàng, chi tiết sản phẩm, số lượng và trạng thái giỏ.</p>
+                    <a class="card-link" th:href="@{/admin/gio-hang}">Mở giỏ hàng →</a>
+                </article>
+                <article>
+                    <span><i class="bi bi-receipt"></i> Hóa đơn</span>
+                    <strong>Đơn bán sneaker</strong>
+                    <p class="muted">Quản lý hóa đơn, chọn khách hàng, chọn sản phẩm và tự động tính tổng tiền.</p>
+                    <a class="card-link" th:href="@{/admin/hoa-don}">Mở hóa đơn →</a>
+                </article>
+                <article>
+                    <span><i class="bi bi-percent"></i> Khuyến mãi</span>
+                    <strong>Mã giảm giá</strong>
+                    <p class="muted">Quản lý mã giảm giá, thời gian áp dụng, số lượng và điều kiện đơn hàng.</p>
+                    <a class="card-link" th:href="@{/admin/ma-giam-gia}">Mở mã giảm giá →</a>
+                </article>
+            </section>
+        </div>
+    </div>
+</div>
+    <script th:src="@{/js/portal-tab-session.js}"></script>
+</body>
+</html>
