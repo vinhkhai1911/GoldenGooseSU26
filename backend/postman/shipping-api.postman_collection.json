@@ -1,0 +1,11 @@
+{
+  "info": {"name": "Golden Goose Shipping API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"},
+  "variable": [{"key": "baseUrl", "value": "http://localhost:8080"}],
+  "item": [{
+    "name": "Calculate shipping", "request": {
+      "method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}],
+      "url": "{{baseUrl}}/api/shipping/calculate",
+      "body": {"mode": "raw", "raw": "{\n  \"provinceId\": 1,\n  \"districtId\": 1,\n  \"wardId\": 1,\n  \"orderAmount\": 1500000,\n  \"totalWeight\": 1,\n  \"shippingMethod\": \"TIEU_CHUAN\"\n}"}
+    }
+  }]
+}

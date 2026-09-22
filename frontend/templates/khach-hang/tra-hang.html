@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yêu cầu trả hàng | Gold Goose</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/shop.css}">
+</head>
+<body>
+<main class="shop-shell">
+    <nav class="shop-topbar">
+        <a class="brand-mark" th:href="@{/mua-hang/san-pham}"><img th:src="@{/images/logo-golden-goose.png}" alt="Gold Goose"></a>
+        <div class="shop-nav">
+            <a th:href="@{/khach-hang(clientKey=${clientKey})}"><i class="bi bi-house"></i> Trang của tôi</a>
+            <a th:href="@{/khach-hang/don-hang(clientKey=${clientKey})}"><i class="bi bi-receipt"></i> Đơn hàng</a>
+            <a class="active" th:href="@{/khach-hang/tra-hang(clientKey=${clientKey})}"><i class="bi bi-arrow-counterclockwise"></i> Trả hàng</a>
+        </div>
+    </nav>
+
+    <section class="shop-main">
+        <h1><i class="bi bi-arrow-counterclockwise"></i> Yêu cầu trả hàng</h1>
+        <p class="muted" th:text="${currentUser.hoTen + ' - ' + currentUser.email}">Khách hàng</p>
+
+        <div class="alert success" th:if="${success}" th:text="${success}"></div>
+        <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+        <div class="table-wrap" style="margin-top: 16px;">
+            <table>
+                <thead>
+                <tr>
+                    <th>Mã yêu cầu</th>
+                    <th>Đơn hàng</th>
+                    <th>Lý do</th>
+                    <th>Số tiền hoàn</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                    <th class="action-col">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(items)}">
+                    <td colspan="7" class="empty-state">Bạn chưa có yêu cầu trả hàng nào.</td>
+                </tr>
+                <tr th:each="item : ${items}">
+                    <td th:text="${item.maYeuCau}">TH123</td>
+                    <td th:text="${'#' + item.hoaDon.id}">#1</td>
+                    <td th:text="${item.lyDo}">Sai size</td>
+                    <td th:text="${#numbers.formatDecimal(item.soTienHoan, 0, 'COMMA', 0, 'POINT') + ' đ'}">0 đ</td>
+                    <td><span class="status-pill active" th:text="${item.trangThaiHienThi}">Chờ xác nhận</span></td>
+                    <td th:text="${item.ngayTao != null ? #temporals.format(item.ngayTao, 'dd/MM/yyyy HH:mm') : 'Chưa có'}">12/07/2026</td>
+                    <td class="action-col">
+                        <a class="btn btn-sm btn-secondary" th:href="@{/khach-hang/tra-hang/{id}(id=${item.id}, clientKey=${clientKey})}">Xem</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<script th:src="@{/js/portal-tab-session.js}"></script>
+<script th:src="@{/js/shopping-chatbot.js}"></script>
+<script th:src="@{/js/gg-spa.js}"></script>
+</body>
+</html>

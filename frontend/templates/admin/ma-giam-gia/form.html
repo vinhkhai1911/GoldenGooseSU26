@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle + ' | Gold Goose'}">Mã giảm giá | Gold Goose</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <style>
+        .discount-form-card { max-width: 1040px; }
+        .discount-type-row { display:flex; align-items:center; gap:18px; min-height:46px; }
+        .discount-type-row label { margin:0; font-weight:600; }
+        .discount-type-row input { width:auto; margin-right:6px; }
+        .discount-form-note { margin:-4px 0 16px; color:var(--gg-muted); font-size:13px; }
+        .discount-customer-section { margin:12px 0 18px; padding:16px; border:1px solid #ded8f0; border-radius:12px; background:#fbfaff; }
+        .discount-customer-head { display:flex; align-items:end; justify-content:space-between; gap:14px; }
+        .discount-customer-head input { max-width:310px; }
+        .discount-customer-list { max-height:260px; overflow:auto; margin-top:12px; border:1px solid #e7e2f2; border-radius:9px; background:#fff; }
+        .discount-customer-list table { width:100%; border-collapse:collapse; }
+        .discount-customer-list th, .discount-customer-list td { padding:9px 10px; border-bottom:1px solid #eeeaf5; text-align:left; font-size:13px; }
+        .discount-customer-list th { background:#f2eff9; font-size:12px; text-transform:uppercase; }
+        .discount-customer-list input { width:auto; }
+        #giaTriGiamToiDa:disabled { background:#f1f0f4; color:#9b99a6; cursor:not-allowed; opacity:.7; }
+        @media (max-width: 760px) { .discount-form-card .form-grid { grid-template-columns:1fr; } }
+    </style>
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <a class="brand-mark" th:href="@{/mua-hang/san-pham}"><img th:src="@{/images/logo-golden-goose.png}" alt="Gold Goose"></a>
+        <p class="nav-group-label">Tổng quan</p>
+        <a th:href="@{/admin}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+        <a th:href="@{/admin/thong-ke}"><i class="bi bi-bar-chart-line"></i><span>Thống kê</span></a>
+        <p class="nav-group-label" th:if="${canManageEmployees}">Quản trị hệ thống</p>
+        <a th:if="${canManageEmployees}" th:href="@{/admin/nhan-vien}"><i class="bi bi-person-badge"></i><span>Quản lý nhân viên</span></a>
+        <p class="nav-group-label">Hãng &amp; sản phẩm</p>
+        <a th:href="@{/admin/danh-muc}"><i class="bi bi-tags"></i><span>Hãng</span></a>
+        <a th:href="@{/admin/san-pham}"><i class="bi bi-box-seam"></i><span>Sản phẩm</span></a>
+        <a th:href="@{/admin/san-pham-chi-tiet}"><i class="bi bi-grid-3x3-gap"></i><span>Biến thể sản phẩm</span></a>
+        <a th:href="@{/admin/quan-ly-kho}"><i class="bi bi-boxes"></i><span>Nhập hàng</span></a>
+        <a th:href="@{/admin/quan-ly-kho/hang-loi}"><i class="bi bi-exclamation-triangle"></i><span>Xử lý hàng lỗi</span></a>
+        <a th:href="@{/admin/kich-thuoc}"><i class="bi bi-rulers"></i><span>Size</span></a>
+        <a th:href="@{/admin/mau-sac}"><i class="bi bi-palette"></i><span>Màu sắc</span></a>
+        <a th:href="@{/admin/chat-lieu}"><i class="bi bi-layers"></i><span>Chất liệu</span></a>
+        <a th:href="@{/admin/kieu-dang}"><i class="bi bi-bounding-box"></i><span>Kiểu dáng</span></a>
+        <p class="nav-group-label">Kinh doanh</p>
+        <a th:href="@{/nhan-vien/ban-hang-tai-quay(menu=true)}"><i class="bi bi-shop"></i><span>Bán hàng tại quầy</span></a>
+        <a th:href="@{/admin/khach-hang}"><i class="bi bi-people"></i><span>Khách hàng</span></a>
+        <a th:href="@{/admin/nap-tien}"><i class="bi bi-wallet2"></i><span>Yêu cầu nạp tiền</span></a>
+        <a th:href="@{/admin/tra-hang}"><i class="bi bi-arrow-counterclockwise"></i><span>Yêu cầu trả hàng</span></a>
+        <a th:href="@{/admin/hoa-don}"><i class="bi bi-receipt"></i><span>Hóa đơn</span></a>
+        <a class="active" th:href="@{/admin/ma-giam-gia}"><i class="bi bi-percent"></i><span>Mã giảm giá</span></a>
+        <a th:href="@{/admin/dot-giam-gia}"><i class="bi bi-calendar2-week"></i><span>Đợt giảm giá</span></a>
+        <a th:href="@{/admin/chat}"><i class="bi bi-chat-dots"></i><span>Chat khách hàng</span></a>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <div>
+                <p class="breadcrumb">Admin</p>
+                <h1 th:text="${pageTitle}">Thêm mã giảm giá</h1>
+            </div>
+            <div class="admin-user">
+                <a class="btn btn-secondary btn-sm" th:href="@{/admin/ma-giam-gia}"><i class="bi bi-list"></i> Danh sách</a>
+                <form th:action="@{/logout}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="portal" value="management">
+                    <button class="btn btn-ghost" type="submit" title="Đăng xuất"><i class="bi bi-box-arrow-right"></i></button>
+                </form>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div class="card discount-form-card">
+                <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+                <form class="entity-form" th:action="@{${formAction}}" th:object="${form}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                    <div class="form-grid">
+                        <div>
+                            <label for="maCode">Mã giảm giá</label>
+                            <input id="maCode" th:field="*{maCode}" type="text" maxlength="50"
+                                   placeholder="Ví dụ: WELCOME10, GG200K" required autofocus style="text-transform: uppercase;">
+                        </div>
+                        <div>
+                            <label>Hình thức giảm</label>
+                            <div class="discount-type-row">
+                                <label><input th:field="*{kieuGiamGia}" type="radio" value="AMOUNT"> VND</label>
+                                <label><input th:field="*{kieuGiamGia}" type="radio" value="PERCENT"> %</label>
+                            </div>
+                        </div>
+                        <div>
+                            <label for="giaTriGiam">Giá trị giảm</label>
+                            <input id="giaTriGiam" th:field="*{giaTriGiam}" type="number" step="0.01" min="0" max="9999999999999999.99"
+                                   placeholder="Ví dụ: 10 hoặc 100000" required>
+                        </div>
+                        <div>
+                            <label for="phamViApDung">Phạm vi áp dụng</label>
+                            <select id="phamViApDung" th:field="*{phamViApDung}" required>
+                                <option value="SAN_PHAM">Giảm giá sản phẩm</option>
+                                <option value="HOA_DON">Giảm giá theo hóa đơn</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="giaTriGiamToiDa">Giá trị giảm tối đa (đ)</label>
+                            <input id="giaTriGiamToiDa" th:field="*{giaTriGiamToiDa}" type="number" step="0.01" min="0" max="9999999999999999.99"
+                                   placeholder="Ví dụ: 300000">
+                        </div>
+                        <div>
+                            <label for="giaTriToiThieu">Giá trị đơn tối thiểu (đ)</label>
+                            <input id="giaTriToiThieu" th:field="*{giaTriToiThieu}" type="number" step="0.01" min="0" max="9999999999999999.99"
+                                   placeholder="Ví dụ: 1000000">
+                        </div>
+                        <div>
+                            <label for="soLuong">Số lượng mã</label>
+                            <input id="soLuong" th:field="*{soLuong}" type="number" min="1"
+                                   placeholder="Ví dụ: 100" required>
+                        </div>
+                        <div></div>
+                        <div>
+                            <label for="ngayBatDau">Ngày bắt đầu</label>
+                            <input id="ngayBatDau" th:field="*{ngayBatDau}" type="datetime-local" required>
+                        </div>
+                        <div>
+                            <label for="ngayKetThuc">Ngày kết thúc</label>
+                            <input id="ngayKetThuc" th:field="*{ngayKetThuc}" type="datetime-local" required>
+                        </div>
+                    </div>
+
+                    <label>Biến thể sản phẩm áp dụng</label>
+                    <div id="variantDiscountSection">
+                    <div class="form-grid discount-variant-filters">
+                        <div>
+                            <label for="variantProductFilter">Sản phẩm</label>
+                            <select id="variantProductFilter">
+                                <option value="">Tất cả sản phẩm</option>
+                                <option th:each="product : ${discountProducts}" th:value="${product.id}"
+                                        th:text="${product.tenSanPham}">Giày Samba</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="variantStyleFilter">Kiểu dáng</label>
+                            <select id="variantStyleFilter">
+                                <option value="">Tất cả kiểu dáng</option>
+                                <option th:each="style : ${discountStyles}" th:value="${style.id}"
+                                        th:text="${style.tenKieuDang}">Cổ thấp</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="variantColorFilter">Màu sắc</label>
+                            <select id="variantColorFilter">
+                                <option value="">Tất cả màu sắc</option>
+                                <option th:each="color : ${discountColors}" th:value="${color.id}"
+                                        th:text="${color.tenMau}">Đen</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="variantSizeFilter">Size</label>
+                            <select id="variantSizeFilter">
+                                <option value="">Tất cả size</option>
+                                <option th:each="size : ${discountSizes}" th:value="${size.id}"
+                                        th:text="${size.tenKichThuoc}">40</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div id="variantCheckboxes" class="discount-variant-list">
+                        <div class="checkbox-row variant-checkbox" th:each="variant : ${sanPhamChiTiets}"
+                             th:attr="data-product-id=${variant.sanPham != null ? variant.sanPham.id : ''},data-style-id=${variant.kieuDang != null ? variant.kieuDang.id : ''},data-color-id=${variant.mauSac != null ? variant.mauSac.id : ''},data-size-id=${variant.kichThuoc != null ? variant.kichThuoc.id : ''}">
+                            <input th:id="${'discount-variant-' + variant.id}" th:field="*{idSanPhamChiTiets}"
+                                   th:value="${variant.id}" type="checkbox">
+                            <label th:for="${'discount-variant-' + variant.id}"
+                                   th:text="${variant.sanPham.tenSanPham + ' — ' + (variant.kieuDang != null ? variant.kieuDang.tenKieuDang : 'Chưa chọn') + ' — Size ' + variant.kichThuoc.tenKichThuoc + ' — ' + variant.mauSac.tenMau}">Giày sneaker — Cổ thấp — Size 40 — Đen</label>
+                        </div>
+                    </div>
+                    <p class="help-text">Chọn một hoặc nhiều biến thể. Để trống nếu mã áp dụng cho toàn bộ đơn hàng.</p>
+                    <button id="clearSelectedVariants" class="btn btn-secondary btn-sm" type="button">
+                        <i class="bi bi-x-circle"></i> Bỏ chọn biến thể
+                    </button>
+                    </div>
+
+                    <label>Loại mã giảm giá</label>
+                    <div class="discount-type-row" aria-label="Loại mã giảm giá">
+                        <label><input th:field="*{loaiMa}" type="radio" value="CONG_KHAI"> Công khai</label>
+                        <label><input th:field="*{loaiMa}" type="radio" value="CA_NHAN"> Cá nhân</label>
+                    </div>
+                    <p class="discount-form-note">Mã công khai áp dụng cho mọi khách hàng đủ điều kiện. Mã cá nhân chỉ áp dụng cho khách được chọn.</p>
+
+                    <section id="discountCustomerSection" class="discount-customer-section" hidden>
+                        <div class="discount-customer-head">
+                            <div><strong>Khách hàng áp dụng</strong><p class="help-text" style="margin:4px 0 0">Chọn một hoặc nhiều khách hàng cho mã cá nhân.</p></div>
+                            <input id="discountCustomerSearch" type="search" placeholder="Tìm tên, số điện thoại hoặc email">
+                        </div>
+                        <div class="discount-customer-list"><table><thead><tr><th><input id="selectAllDiscountCustomers" type="checkbox" title="Chọn tất cả"></th><th>STT</th><th>Khách hàng</th><th>Số điện thoại</th><th>Email</th></tr></thead><tbody id="discountCustomers">
+                            <tr th:each="customer, state : ${discountCustomers}"><td><input th:field="*{idKhachHangs}" th:value="${customer.id}" type="checkbox"></td><td th:text="${state.count}">1</td><td th:text="${customer.hoTen}">Nguyễn Văn A</td><td th:text="${customer.soDienThoai}">0987654321</td><td th:text="${customer.email}">a@gmail.com</td></tr>
+                            <tr th:if="${#lists.isEmpty(discountCustomers)}"><td colspan="5" class="empty-state">Chưa có khách hàng đang hoạt động.</td></tr>
+                        </tbody></table></div>
+                    </section>
+
+                    <div class="checkbox-row">
+                        <input id="trangThai" th:field="*{trangThai}" type="checkbox">
+                        <label for="trangThai">Đang hoạt động</label>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-gold" type="submit"><i class="bi bi-check-lg"></i> Lưu mã giảm giá</button>
+                        <a class="btn btn-secondary" th:href="@{/admin/ma-giam-gia}">Hủy</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    const variantCheckboxes = Array.from(document.querySelectorAll('#variantCheckboxes .variant-checkbox'));
+    const discountScope = document.getElementById('phamViApDung');
+    const variantDiscountSection = document.getElementById('variantDiscountSection');
+    const variantFilters = {
+        product: document.getElementById('variantProductFilter'),
+        style: document.getElementById('variantStyleFilter'),
+        color: document.getElementById('variantColorFilter'),
+        size: document.getElementById('variantSizeFilter')
+    };
+    const discountTypeInputs = Array.from(document.querySelectorAll('input[name="loaiMa"]'));
+    const discountValueTypeInputs = Array.from(document.querySelectorAll('input[name="kieuGiamGia"]'));
+    const maximumDiscountInput = document.getElementById('giaTriGiamToiDa');
+    const discountCustomerSection = document.getElementById('discountCustomerSection');
+    const discountCustomerSearch = document.getElementById('discountCustomerSearch');
+    const discountCustomerRows = Array.from(document.querySelectorAll('#discountCustomers tr'));
+    const selectAllDiscountCustomers = document.getElementById('selectAllDiscountCustomers');
+
+    function filterDiscountVariants() {
+        variantCheckboxes.forEach((row) => {
+            const matches = (!variantFilters.product.value || row.dataset.productId === variantFilters.product.value)
+                && (!variantFilters.style.value || row.dataset.styleId === variantFilters.style.value)
+                && (!variantFilters.color.value || row.dataset.colorId === variantFilters.color.value)
+                && (!variantFilters.size.value || row.dataset.sizeId === variantFilters.size.value);
+            row.hidden = !matches;
+        });
+    }
+
+    Object.values(variantFilters).forEach((filter) => filter.addEventListener('change', filterDiscountVariants));
+    variantCheckboxes.forEach((row) => row.querySelector('input[type="checkbox"]')
+        .addEventListener('change', filterDiscountVariants));
+
+    document.getElementById('clearSelectedVariants').addEventListener('click', () => {
+        variantCheckboxes.forEach((row) => { row.querySelector('input[type="checkbox"]').checked = false; });
+        filterDiscountVariants();
+    });
+    function syncDiscountScope() {
+        variantDiscountSection.hidden = discountScope.value !== 'SAN_PHAM';
+    }
+    function syncDiscountType() {
+        const selectedType = document.querySelector('input[name="loaiMa"]:checked');
+        const isPersonal = selectedType && selectedType.value === 'CA_NHAN';
+        discountCustomerSection.hidden = !isPersonal;
+        if (isPersonal) {
+            discountScope.value = 'HOA_DON';
+        }
+        discountScope.disabled = isPersonal;
+        syncDiscountScope();
+    }
+    function syncMaximumDiscount() {
+        const selectedType = document.querySelector('input[name="kieuGiamGia"]:checked');
+        const isAmountDiscount = selectedType && selectedType.value === 'AMOUNT';
+        maximumDiscountInput.disabled = isAmountDiscount;
+        maximumDiscountInput.setAttribute('aria-disabled', String(isAmountDiscount));
+        if (isAmountDiscount) {
+            maximumDiscountInput.value = '';
+        }
+    }
+    discountScope.addEventListener('change', syncDiscountScope);
+    discountTypeInputs.forEach(input => input.addEventListener('change', syncDiscountType));
+    discountValueTypeInputs.forEach(input => input.addEventListener('change', syncMaximumDiscount));
+    discountCustomerSearch.addEventListener('input', () => {
+        const query = discountCustomerSearch.value.toLowerCase();
+        discountCustomerRows.forEach(row => row.hidden = !row.textContent.toLowerCase().includes(query));
+    });
+    selectAllDiscountCustomers.addEventListener('change', () => discountCustomerRows.forEach(row => {
+        const checkbox = row.querySelector('input[type="checkbox"]');
+        if (checkbox && !row.hidden) checkbox.checked = selectAllDiscountCustomers.checked;
+    }));
+    filterDiscountVariants();
+    syncDiscountScope();
+    syncDiscountType();
+    syncMaximumDiscount();
+</script>
+    <script th:src="@{/js/portal-tab-session.js}"></script>
+<script th:src="@{/js/gg-spa.js}"></script>
+</body>
+</html>
+

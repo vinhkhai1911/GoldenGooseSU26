@@ -1,0 +1,261 @@
+/* ===================================================================
+   Gold Goose — Auth area (login / register / portal / forgot /
+   access-denied). Dùng cùng với base.css.
+   =================================================================== */
+
+.auth-shell {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+}
+
+.brand-panel {
+    background: radial-gradient(circle at 20% 20%, #34376B 0%, #21244D 55%, #1A0F3C 100%);
+    color: #fff;
+    padding: 64px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+}
+
+.brand-panel::before {
+    content: "";
+    position: absolute;
+    width: 420px;
+    height: 420px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(227, 80, 168, .38), rgba(74, 38, 171, .22) 55%, transparent 75%);
+    top: -120px;
+    right: -120px;
+}
+
+.brand-panel .eyebrow {
+    color: #B8E7EA;
+}
+
+.brand-panel h1 {
+    color: #fff;
+    font-size: 40px;
+    max-width: 460px;
+}
+
+.brand-panel p {
+    color: rgba(255, 255, 255, .72);
+    max-width: 420px;
+    font-size: 15px;
+}
+
+.brand-panel .brand-mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--gg-font-heading);
+    font-weight: 700;
+    font-size: 18px;
+    color: #fff;
+    margin-bottom: 28px;
+}
+
+.brand-panel .brand-mark i {
+    color: #B8E7EA;
+    font-size: 22px;
+}
+
+.brand-panel .brand-mark img {
+    height: 96px;
+}
+
+.status-card .customer-brand {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+}
+
+.status-card .customer-brand img {
+    height: 80px;
+}
+
+.login-card {
+    background: var(--gg-surface);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 64px;
+    max-width: 480px;
+    margin: 0 auto;
+    width: 100%;
+}
+
+.login-card h2 {
+    font-size: 28px;
+}
+
+.login-card form {
+    margin-top: 18px;
+}
+
+.login-card .form-foot {
+    margin-top: 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.customer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--gg-font-heading);
+    font-weight: 700;
+    color: var(--gg-ink);
+    margin-bottom: 18px;
+}
+
+.customer-brand i {
+    color: var(--gg-gold-dark);
+}
+
+/* portal / access-denied / generic status pages */
+.status-shell {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(150deg, #E7E1F9 0%, #F9DFEF 48%, #D8F0F3 100%);
+}
+
+.status-card {
+    background: var(--gg-surface);
+    border: 1px solid var(--gg-line);
+    border-radius: var(--gg-radius-lg);
+    box-shadow: var(--gg-shadow-lg);
+    padding: 48px;
+    max-width: 480px;
+    width: 100%;
+    text-align: center;
+}
+
+.status-card .status-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--gg-gold-soft);
+    color: var(--gg-gold-dark);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin: 0 auto 18px;
+}
+
+.portal-card {
+    max-width: 640px;
+}
+
+.portal-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-top: 24px;
+}
+
+.portal-option {
+    border: 1px solid var(--gg-line);
+    border-radius: var(--gg-radius);
+    padding: 24px 18px;
+    text-align: center;
+    transition: border-color .15s ease, transform .1s ease, box-shadow .15s ease;
+    color: var(--gg-ink);
+}
+
+.portal-option i {
+    font-size: 30px;
+    color: var(--gg-gold-dark);
+    margin-bottom: 10px;
+    display: block;
+}
+
+.portal-option:hover {
+    border-color: #9543A7;
+    box-shadow: 0 12px 28px rgba(74, 38, 171, .18);
+    transform: translateY(-3px);
+    background: linear-gradient(170deg, #FFFFFF 0%, #F5F2FC 100%);
+    text-decoration: none;
+}
+
+.portal-option:hover i {
+    color: #E350A8;
+}
+
+.portal-option span {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--gg-gold-dark);
+    font-weight: 700;
+}
+
+.portal-option strong {
+    display: block;
+    font-family: var(--gg-font-heading);
+    font-size: 18px;
+    margin: 4px 0 6px;
+}
+
+.portal-option small {
+    color: var(--gg-muted);
+    font-size: 13px;
+    line-height: 1.4;
+}
+
+.field-hint {
+    margin: -5px 0 4px;
+    color: var(--gg-muted);
+    font-size: 12px;
+    line-height: 1.45;
+}
+
+.login-card .actions, .status-card .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 18px;
+}
+
+.status-card .actions {
+    justify-content: center;
+}
+
+@media (max-width: 820px) {
+    .auth-shell {
+        grid-template-columns: 1fr;
+    }
+
+    .brand-panel {
+        padding: 40px 28px;
+        min-height: 260px;
+    }
+
+    .brand-panel h1 {
+        font-size: 28px;
+    }
+
+    .login-card {
+        padding: 36px 24px;
+    }
+
+    .portal-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .status-card {
+        padding: 32px 22px;
+    }
+}

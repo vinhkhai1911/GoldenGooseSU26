@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Giỏ hàng | Gold Goose</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/shop.css}">
+</head>
+<body>
+<main class="shop-shell">
+    <nav class="shop-topbar">
+        <a class="brand-mark" th:href="@{/mua-hang/san-pham}"><img th:src="@{/images/logo-golden-goose.png}" alt="Gold Goose"></a>
+        <div class="shop-nav">
+            <a class="wallet-balance" th:if="${loggedInCustomer}" th:href="@{/khach-hang/nap-tien(clientKey=${clientKey})}">
+                <i class="bi bi-wallet2"></i> Số dư quỹ:
+                <strong th:text="${#numbers.formatDecimal(customerBalance, 0, 'COMMA', 0, 'POINT') + ' đ'}">0 đ</strong>
+            </a>
+            <a th:href="${loggedInCustomer ? '/khach-hang?clientKey=' + clientKey : '/mua-hang/san-pham?clientKey=' + clientKey}"><i class="bi bi-arrow-left"></i> Tiếp tục mua</a>
+            <a th:href="@{/khach-hang/don-hang(clientKey=${clientKey})}"><i class="bi bi-receipt"></i> Đơn hàng</a>
+            <a th:unless="${loggedInCustomer}" th:href="@{/mua-hang/dang-nhap(clientKey=${clientKey})}"><i class="bi bi-box-arrow-in-right"></i> Đăng nhập</a>
+            <a th:unless="${loggedInCustomer}" th:href="@{/mua-hang/dang-ky(clientKey=${clientKey})}"><i class="bi bi-person-plus"></i> Đăng ký</a>
+            <a class="wallet-user" th:if="${loggedInCustomer}" th:href="@{/khach-hang(clientKey=${clientKey})}">
+                <i class="bi bi-person-fill"></i>
+                <span th:text="${currentUser.hoTen != null ? currentUser.hoTen : currentUser.email}">Khách hàng</span>
+            </a>
+            <form th:if="${loggedInCustomer}" th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="portal" value="shopping">
+                <input type="hidden" name="clientKey" th:value="${clientKey}">
+                <button class="btn btn-ghost" type="submit" style="color: rgba(255,255,255,.82)"><i class="bi bi-box-arrow-right"></i> Đăng xuất</button>
+            </form>
+        </div>
+    </nav>
+
+    <section class="shop-main">
+        <h1><i class="bi bi-bag"></i> Giỏ hàng của bạn</h1>
+        <p class="muted" th:if="${loggedInCustomer}" th:text="${currentUser.hoTen + ' - ' + currentUser.email}">Khách hàng</p>
+        <p class="muted" th:unless="${loggedInCustomer}">Khách lẻ mua hàng online</p>
+
+        <div class="alert success" th:if="${success}" th:text="${success}"></div>
+        <div class="alert error"
+             th:if="${!#strings.isEmpty(error) or !#strings.isEmpty(productDiscountIssue)}"
+             th:text="${!#strings.isEmpty(error) ? error : productDiscountIssue}"></div>
+
+        <div class="shop-grid-2col" style="margin-top: 18px;">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Sản phẩm</th>
+                        <th>Phân loại</th>
+                        <th>Đơn giá</th>
+                        <th>Số lượng</th>
+                        <th>Thành tiền</th>
+                        <th class="action-col">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(items)}">
+                        <td colspan="6" class="empty-state">Giỏ hàng đang trống.</td>
+                    </tr>
+                    <tr th:each="item : ${items}">
+                        <td th:text="${item.sanPhamChiTiet != null && item.sanPhamChiTiet.sanPham != null ? item.sanPhamChiTiet.sanPham.tenSanPham : 'Sản phẩm'}">
+                            Giày Air Jordan
+                        </td>
+                        <td>
+                            <span th:text="${item.sanPhamChiTiet.kichThuoc != null ? 'Size ' + item.sanPhamChiTiet.kichThuoc.tenKichThuoc : 'Size N/A'}">Size 40</span>
+                            ·
+                            <span th:text="${item.sanPhamChiTiet.mauSac != null ? item.sanPhamChiTiet.mauSac.tenMau : 'Màu N/A'}">Trắng</span>
+                            ·
+                            <span th:text="${item.sanPhamChiTiet.kieuDang != null ? item.sanPhamChiTiet.kieuDang.tenKieuDang : 'Kiểu N/A'}">Cổ cao</span>
+                        </td>
+                        <td th:text="${#numbers.formatDecimal(item.donGiaHienThi, 0, 'COMMA', 0, 'POINT') + ' đ'}">2,700,000 đ</td>
+                        <td>
+                            <form class="quantity-form"
+                                  th:action="@{/khach-hang/gio-hang/{id}/cap-nhat(id=${item.id})}"
+                                  method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <input type="hidden" name="clientKey" th:value="${clientKey}">
+                                <input class="auto-update-quantity"
+                                       name="soLuong"
+                                       type="number"
+                                       min="1"
+                                       step="1"
+                                       th:max="${item.sanPhamChiTiet != null && item.sanPhamChiTiet.soLuong != null ? item.sanPhamChiTiet.soLuong : 0}"
+                                       th:value="${item.soLuong}"
+                                       required>
+                            </form>
+                        </td>
+                        <td th:text="${#numbers.formatDecimal(item.thanhTien, 0, 'COMMA', 0, 'POINT') + ' đ'}">2,700,000 đ</td>
+                        <td class="action-col">
+                            <form th:action="@{/khach-hang/gio-hang/{id}/xoa(id=${item.id})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <input type="hidden" name="clientKey" th:value="${clientKey}">
+                                <button class="btn btn-sm btn-danger" type="submit"><i class="bi bi-trash"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="cart-summary">
+                <p class="section-title"><i class="bi bi-receipt-cutoff"></i> Thanh toán</p>
+
+                <form class="entity-form" th:action="@{/khach-hang/dat-hang}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="clientKey" th:value="${clientKey}">
+
+                    <label for="phuongThucThanhToan">Phương thức thanh toán</label>
+                    <select id="phuongThucThanhToan" name="phuongThucThanhToan" required>
+                        <option th:each="method : ${paymentMethods.entrySet()}"
+                                th:value="${method.key}"
+                                th:selected="${method.key == selectedPaymentMethod}"
+                                th:text="${method.value}">
+                            Trả bằng tiền mặt
+                        </option>
+                    </select>
+                    <p class="help-text">
+                        Thanh toán khi nhận hàng: trả tiền khi nhận đơn. Thanh toán QR: quét mã để chuyển khoản.
+                    </p>
+                    <div id="cartQrPaymentBox" class="cart-qr-payment-box is-hidden" aria-live="polite">
+                        <strong><i class="bi bi-qr-code"></i> Quét mã QR để thanh toán</strong>
+                        <img id="cartQrPaymentImage" alt="Mã QR thanh toán MB Bank">
+                        <p id="cartQrPaymentAmount" class="cart-qr-payment-amount">0 đ</p>
+                        <p class="muted">MB Bank - STK: <strong>0344526861</strong> - Golden Goose</p>
+                        <small id="cartQrPaymentHint">Số tiền sẽ được cập nhật theo địa chỉ giao hàng và mã giảm giá.</small>
+                    </div>
+
+                    <div th:if="${canUseDiscount}">
+                        <label for="idMaGiamGia">Mã giảm giá</label>
+                        <select id="idMaGiamGia" name="idMaGiamGia">
+                            <option value="">-- Không áp dụng --</option>
+                            <option th:each="voucher : ${maGiamGias}"
+                                    th:value="${voucher.id}"
+                                    th:selected="${selectedDiscountId != null and selectedDiscountId.equals(voucher.id)}"
+                                    th:attr="data-discount-amount=${discountAmountsById[voucher.id] != null ? discountAmountsById[voucher.id] : 0}"
+                                    th:disabled="${!voucher.dangHoatDong
+                                            or voucher.hetHan
+                                            or voucher.hetLuot
+                                            or voucher.chuaBatDau
+                                            or (voucher.giaTriToiThieu != null and cartTotal.compareTo(voucher.giaTriToiThieu) < 0)}"
+                                    th:text="${voucher.maCode + ' - ' + voucher.moTaGiamGia}">
+                                WELCOME10 - 10%
+                            </option>
+                        </select>
+                        <p class="help-text">
+                            Hệ thống đã tự chọn mã giảm giá tốt nhất. Bạn vẫn có thể chọn mã khác hoặc không áp dụng mã giảm giá.
+                        </p>
+                        <div class="alert info" th:if="${!#lists.isEmpty(suggestedDiscounts)}">
+                            <strong>Các mã giảm giá phù hợp:</strong>
+                            <div th:each="voucher, iter : ${suggestedDiscounts}" th:if="${iter.index < 3}">
+                                <span th:text="${voucher.maCode}">SALE10</span>
+                                <span> - giảm </span>
+                                <strong th:text="${#numbers.formatDecimal(discountAmountsById[voucher.id], 0, 'COMMA', 0, 'POINT') + ' đ'}">0 đ</strong>
+                            </div>
+                        </div>
+                        <p class="help-text" th:if="${#lists.isEmpty(suggestedDiscounts)}">
+                            Hiện chưa có mã giảm giá phù hợp với giỏ hàng này.
+                        </p>
+                    </div>
+                    <div class="alert info" th:unless="${canUseDiscount}">
+                        <span th:text="${guestDiscountLoginMessage}">Khách vãng lai cần đăng nhập để áp dụng mã giảm giá.</span>
+                        <a th:href="@{/mua-hang/dang-nhap(clientKey=${clientKey})}">Đăng nhập ngay</a>
+                    </div>
+
+                    <section class="shipping-address-section">
+                        <div class="shipping-address-title">
+                            <span><i class="bi bi-geo-alt-fill"></i> Địa chỉ nhận hàng</span>
+                        </div>
+
+                        <div id="guestShippingRecipientFields" class="guest-shipping-recipient-fields" th:unless="${loggedInCustomer}">
+                            <p class="help-text">Nhập thông tin người nhận và địa chỉ một lần để hệ thống tính phí vận chuyển chính xác.</p>
+                            <div class="form-grid">
+                                <div>
+                                    <label for="tenKhachLe">Họ tên người nhận</label>
+                                    <input id="tenKhachLe" name="tenKhachLe" type="text" maxlength="150"
+                                           placeholder="Ví dụ: Nguyễn Văn A"
+                                           th:value="${tenKhachLeValue}" required>
+                                </div>
+                                <div>
+                                    <label for="sdtKhachLe">Số điện thoại người nhận</label>
+                                    <input id="sdtKhachLe" name="sdtKhachLe" type="tel" maxlength="10"
+                                           inputmode="numeric" pattern="0[0-9]{9}" title="Số điện thoại phải bắt đầu bằng 0 và gồm đúng 10 chữ số."
+                                           placeholder="Ví dụ: 0912345678"
+                                           th:value="${sdtKhachLeValue}" required>
+                                </div>
+                            </div>
+                            <label for="emailKhachLe">Email nhận thông tin đơn hàng</label>
+                            <input id="emailKhachLe" name="emailKhachLe" type="email" maxlength="150"
+                                   placeholder="vidu@email.com"
+                                   th:value="${emailKhachLeValue}" required>
+                        </div>
+
+                        <div id="guestShippingSelectedCard" class="shipping-selected-card is-hidden"
+                             th:unless="${loggedInCustomer}">
+                            <div>
+                                <div class="shipping-recipient">
+                                    <strong id="guestRecipientName">Khách lẻ</strong>
+                                    <span id="guestRecipientEmail"></span>
+                                </div>
+                                <p id="guestSelectedAddressSummary"></p>
+                                <small id="guestRecipientPhone"></small>
+                                <span class="address-badge">Đang chọn</span>
+                            </div>
+                            <button id="editGuestAddressButton" class="btn btn-sm btn-secondary" type="button">Thay đổi</button>
+                        </div>
+
+                        <div class="shipping-selected-card"
+                             th:if="${loggedInCustomer and savedShippingAddress != null}">
+                            <div>
+                                <div class="shipping-recipient">
+                                    <strong th:text="${currentUser.hoTen}">Khách hàng</strong>
+                                    <span th:text="${currentUser.email}">email@example.com</span>
+                                </div>
+                                <p id="selectedAddressSummary"
+                                   th:text="${savedShippingAddress.diaChiChiTiet + ', ' + savedShippingAddress.xa.tenXa + ', ' + savedShippingAddress.xa.huyen.tinh.tenTinh}">
+                                    Số 1 Trần Thái Tông, Dịch Vọng, Hà Nội
+                                </p>
+                                <small th:text="${'SĐT nhận hàng: ' + (savedShippingAddress.soDienThoai ?: sdtNguoiNhanValue)}">
+                                    SĐT nhận hàng: 0912345678
+                                </small>
+                                <span id="selectedAddressTag" class="address-badge">Địa chỉ gần nhất</span>
+                            </div>
+                            <button id="toggleAddressPanel" class="btn btn-sm btn-secondary" type="button">Thay đổi</button>
+                        </div>
+
+                        <div id="addressChoicePanel"
+                             class="address-choice-panel"
+                             hidden
+                             th:if="${loggedInCustomer and !#lists.isEmpty(savedShippingAddresses)}">
+                            <p class="help-text">Chọn địa chỉ nhận hàng giống Shopee hoặc nhập địa chỉ mới.</p>
+                            <div class="address-choice-row" th:each="address : ${savedShippingAddresses}">
+                                <label class="address-choice">
+                                    <input type="radio"
+                                           name="savedAddressChoice"
+                                           th:value="${address.id}"
+                                           th:checked="${savedShippingAddress != null and savedShippingAddress.id.equals(address.id)}"
+                                           th:attr="data-tinh-id=${address.xa.huyen.tinh.id},
+                                                    data-huyen-id=${address.xa.huyen.id},
+                                                    data-xa-id=${address.xa.id},
+                                                    data-detail=${address.diaChiChiTiet},
+                                                    data-phone=${address.soDienThoai ?: sdtNguoiNhanValue},
+                                                    data-summary=${address.diaChiChiTiet + ', ' + address.xa.tenXa + ', ' + address.xa.huyen.tinh.tenTinh}">
+                                    <span>
+                                        <strong th:text="${address.diaChiChiTiet}">Số 1 Trần Thái Tông</strong>
+                                        <small th:text="${address.xa.tenXa + ', ' + address.xa.huyen.tinh.tenTinh}">
+                                            Dịch Vọng, Hà Nội
+                                        </small>
+                                    </span>
+                                </label>
+                                <div class="address-choice-actions">
+                                    <button class="btn btn-sm btn-secondary edit-address-button"
+                                            type="button"
+                                            th:attr="data-address-id=${address.id},
+                                                     data-tinh-id=${address.xa.huyen.tinh.id},
+                                                     data-huyen-id=${address.xa.huyen.id},
+                                                     data-xa-id=${address.xa.id},
+                                                     data-detail=${address.diaChiChiTiet},
+                                                     data-phone=${address.soDienThoai ?: sdtNguoiNhanValue}">
+                                        Sửa
+                                    </button>
+                                    <button class="btn btn-sm btn-danger"
+                                            type="submit"
+                                            th:attr="form=${'deleteShippingAddressForm-' + address.id}"
+                                            onclick="return confirm('Bạn có chắc muốn xóa địa chỉ này?')">
+                                        Xóa
+                                    </button>
+                                </div>
+                            </div>
+                            <label class="address-choice">
+                                <input type="radio" name="savedAddressChoice" value="">
+                                <span>
+                                    <strong>Nhập địa chỉ mới</strong>
+                                    <small>Thêm địa chỉ giao hàng mới và lưu cho lần mua sau.</small>
+                                </span>
+                            </label>
+                            <div class="address-panel-actions">
+                                <button id="closeAddressPanel" class="btn btn-sm btn-secondary" type="button">Đóng</button>
+                            </div>
+                        </div>
+
+                        <p class="help-text" th:if="${loggedInCustomer}">
+                            Mỗi địa chỉ giao hàng mới sẽ được lưu lại cho các lần mua sau.
+                        </p>
+
+                        <div id="addressFormFields"
+                             th:classappend="${loggedInCustomer and savedShippingAddress != null} ? ' is-hidden' : ''">
+                            <label for="idTinh">Tỉnh/Thành phố giao hàng</label>
+                            <select id="idTinh" name="idTinh" required>
+                                <option value="">-- Chọn tỉnh/thành phố --</option>
+                                <option th:each="tinh : ${tinhs}"
+                                        th:value="${tinh.id}"
+                                        th:selected="${selectedTinhId != null and selectedTinhId.equals(tinh.id)}"
+                                        th:disabled="${!tinh.dangHoatDong}"
+                                        th:text="${tinh.tenTinh}">
+                                    Hà Nội
+                                </option>
+                            </select>
+
+                            <select id="idHuyen" name="idHuyen" required hidden aria-hidden="true" tabindex="-1">
+                                <option value="">-- Chọn quận/huyện --</option>
+                                <option th:each="huyen : ${huyens}"
+                                        th:value="${huyen.id}"
+                                        th:attr="data-id-tinh=${huyen.tinh != null ? huyen.tinh.id : ''}, data-shipping-fee=${shippingFeesByDistrict[huyen.id]}"
+                                        th:selected="${selectedHuyenId != null and selectedHuyenId.equals(huyen.id)}"
+                                        th:disabled="${!huyen.dangHoatDong}"
+                                        th:text="${huyen.tenHuyen}">
+                                    Cầu Giấy
+                                </option>
+                            </select>
+
+                            <label for="idXa">Phường/Xã giao hàng</label>
+                            <select id="idXa" name="idXa" required>
+                                <option value="">-- Chọn phường/xã --</option>
+                                <option th:each="xa : ${xas}"
+                                        th:value="${xa.id}"
+                                        th:attr="data-id-huyen=${xa.huyen != null ? xa.huyen.id : ''},data-id-tinh=${xa.huyen != null and xa.huyen.tinh != null ? xa.huyen.tinh.id : ''}"
+                                        th:selected="${selectedXaId != null and selectedXaId.equals(xa.id)}"
+                                        th:disabled="${!xa.dangHoatDong}"
+                                        th:text="${xa.tenXa}">
+                                    Dịch Vọng
+                                </option>
+                            </select>
+
+                            <label for="diaChiGiaoHang">Địa chỉ chi tiết</label>
+                            <input id="diaChiGiaoHang" name="diaChiGiaoHang" type="text" maxlength="255"
+                                   placeholder="Ví dụ: Số nhà, tên đường"
+                                   th:value="${diaChiGiaoHangValue}" required>
+
+                            <div class="address-panel-actions" th:unless="${loggedInCustomer}">
+                                <button id="updateGuestAddressButton" class="btn btn-sm btn-secondary" type="button">
+                                    <i class="bi bi-check2-circle"></i> Xác nhận
+                                </button>
+                            </div>
+
+                            <div th:if="${loggedInCustomer}">
+                                <label for="sdtNguoiNhan">Số điện thoại người nhận</label>
+                                <input id="sdtNguoiNhan" name="sdtNguoiNhan" type="tel" maxlength="10"
+                                       inputmode="numeric" pattern="0[0-9]{9}" title="Số điện thoại phải bắt đầu bằng 0 và gồm đúng 10 chữ số."
+                                       placeholder="Ví dụ: 0912345678"
+                                       th:value="${sdtNguoiNhanValue}" required>
+                            </div>
+
+                            <div id="saveAddressQuestion" class="save-address-question" th:if="${loggedInCustomer}">
+                                <label class="checkbox-line" for="luuDiaChiMoi">
+                                    <input id="luuDiaChiMoi" name="luuDiaChiMoi" type="checkbox" value="true">
+                                    Bạn có muốn lưu địa chỉ này cho lần mua sau không?
+                                </label>
+                                <p class="help-text">Nếu không chọn, địa chỉ chỉ dùng cho đơn hàng hiện tại.</p>
+                                <div class="address-panel-actions">
+                                    <button id="saveNewAddressButton" class="btn btn-sm btn-secondary" type="button">
+                                        Lưu địa chỉ mới
+                                    </button>
+                                    <button id="updateAddressButton" class="btn btn-sm btn-secondary is-hidden" type="button">
+                                        Lưu thay đổi
+                                    </button>
+                                    <button id="cancelEditAddressButton" class="btn btn-sm btn-secondary is-hidden" type="button">
+                                        Hủy sửa
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <p id="guestAddressUpdateMessage" class="help-text is-hidden" aria-live="polite"></p>
+                    </section>
+
+                    <div class="summary-row">
+                        <span>Tạm tính</span>
+                        <strong th:text="${#numbers.formatDecimal(cartTotal, 0, 'COMMA', 0, 'POINT') + ' đ'}">0 đ</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Phí vận chuyển</span>
+                        <strong id="shippingFeePreview">Vui lòng chọn địa chỉ</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Giảm giá</span>
+                        <strong id="discountPreview">0 đ</strong>
+                    </div>
+                    <div class="summary-row">
+                        <span>Tổng dự kiến</span>
+                        <strong id="estimatedTotal" class="summary-total">0 đ</strong>
+                    </div>
+
+                    <button class="btn btn-gold btn-block" type="submit" th:disabled="${#lists.isEmpty(items)}">
+                        <i class="bi bi-bag-check"></i> Đặt hàng
+                    </button>
+                </form>
+                <form id="createShippingAddressForm"
+                      class="is-hidden"
+                      th:if="${loggedInCustomer}"
+                      th:action="@{/khach-hang/dia-chi/them}"
+                      method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="clientKey" th:value="${clientKey}">
+                    <input type="hidden" name="idTinh">
+                    <input type="hidden" name="idHuyen">
+                    <input type="hidden" name="idXa">
+                    <input type="hidden" name="diaChiGiaoHang">
+                    <input type="hidden" name="sdtNguoiNhan">
+                </form>
+                <form id="updateShippingAddressForm"
+                      class="is-hidden"
+                      th:if="${loggedInCustomer}"
+                      th:action="@{/khach-hang/dia-chi/cap-nhat}"
+                      method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="clientKey" th:value="${clientKey}">
+                    <input type="hidden" name="idDiaChi">
+                    <input type="hidden" name="idTinh">
+                    <input type="hidden" name="idHuyen">
+                    <input type="hidden" name="idXa">
+                    <input type="hidden" name="diaChiGiaoHang">
+                    <input type="hidden" name="sdtNguoiNhan">
+                </form>
+                <form th:each="address : ${savedShippingAddresses}"
+                      th:id="${'deleteShippingAddressForm-' + address.id}"
+                      class="is-hidden"
+                      th:if="${loggedInCustomer}"
+                      th:action="@{/khach-hang/dia-chi/{id}/xoa(id=${address.id})}"
+                      method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="clientKey" th:value="${clientKey}">
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+<script th:inline="javascript">
+    const cartTotal = Number(/*[[${cartTotal}]]*/ 0);
+    const discountSelect = document.getElementById('idMaGiamGia');
+    const paymentMethodSelect = document.getElementById('phuongThucThanhToan');
+    const cartQrPaymentBox = document.getElementById('cartQrPaymentBox');
+    const cartQrPaymentImage = document.getElementById('cartQrPaymentImage');
+    const cartQrPaymentAmount = document.getElementById('cartQrPaymentAmount');
+    const cartQrPaymentHint = document.getElementById('cartQrPaymentHint');
+    const addressChoicePanel = document.getElementById('addressChoicePanel');
+    const addressFormFields = document.getElementById('addressFormFields');
+    const toggleAddressPanel = document.getElementById('toggleAddressPanel');
+    const closeAddressPanel = document.getElementById('closeAddressPanel');
+    const selectedAddressSummary = document.getElementById('selectedAddressSummary');
+    const selectedAddressTag = document.getElementById('selectedAddressTag');
+    const savedAddressChoices = document.querySelectorAll('input[name="savedAddressChoice"]');
+    const editAddressButtons = document.querySelectorAll('.edit-address-button');
+    const saveAddressQuestion = document.getElementById('saveAddressQuestion');
+    const saveAddressCheckbox = document.getElementById('luuDiaChiMoi');
+    const saveNewAddressButton = document.getElementById('saveNewAddressButton');
+    const updateAddressButton = document.getElementById('updateAddressButton');
+    const cancelEditAddressButton = document.getElementById('cancelEditAddressButton');
+    const createShippingAddressForm = document.getElementById('createShippingAddressForm');
+    const updateShippingAddressForm = document.getElementById('updateShippingAddressForm');
+    const provinceSelect = document.getElementById('idTinh');
+    const districtSelect = document.getElementById('idHuyen');
+    const wardSelect = document.getElementById('idXa');
+    const districtOptionTemplates = districtSelect
+        ? Array.from(districtSelect.options).map(option => option.cloneNode(true))
+        : [];
+    const wardOptionTemplates = wardSelect
+        ? Array.from(wardSelect.options).map(option => option.cloneNode(true))
+        : [];
+    const detailInput = document.getElementById('diaChiGiaoHang');
+    const recipientPhoneInput = document.getElementById('sdtNguoiNhan');
+    const guestNameInput = document.getElementById('tenKhachLe');
+    const guestEmailInput = document.getElementById('emailKhachLe');
+    const guestPhoneInput = document.getElementById('sdtKhachLe');
+    const guestShippingRecipientFields = document.getElementById('guestShippingRecipientFields');
+    const guestShippingSelectedCard = document.getElementById('guestShippingSelectedCard');
+    const guestRecipientName = document.getElementById('guestRecipientName');
+    const guestRecipientEmail = document.getElementById('guestRecipientEmail');
+    const guestSelectedAddressSummary = document.getElementById('guestSelectedAddressSummary');
+    const guestRecipientPhone = document.getElementById('guestRecipientPhone');
+    const editGuestAddressButton = document.getElementById('editGuestAddressButton');
+    const updateGuestAddressButton = document.getElementById('updateGuestAddressButton');
+    const guestAddressUpdateMessage = document.getElementById('guestAddressUpdateMessage');
+    const shippingFeePreview = document.getElementById('shippingFeePreview');
+    const discountPreview = document.getElementById('discountPreview');
+    const estimatedTotal = document.getElementById('estimatedTotal');
+    const quantityInputs = document.querySelectorAll('.auto-update-quantity');
+    const formatCurrency = new Intl.NumberFormat('vi-VN', {
+        style: 'currency',
+        currency: 'VND',
+        maximumFractionDigits: 0
+    });
+    let editingAddressId = '';
+    let quantitySubmitTimer = null;
+    let currentEstimatedTotal = cartTotal;
+
+    function updateCartQrPayment() {
+        if (!cartQrPaymentBox) {
+            return;
+        }
+        const isQrPayment = paymentMethodSelect && paymentMethodSelect.value === 'QR_CODE';
+        cartQrPaymentBox.classList.toggle('is-hidden', !isQrPayment);
+        if (!isQrPayment) {
+            return;
+        }
+        if (!Number.isFinite(currentEstimatedTotal)) {
+            if (cartQrPaymentImage) {
+                cartQrPaymentImage.removeAttribute('src');
+            }
+            if (cartQrPaymentAmount) {
+                cartQrPaymentAmount.textContent = 'Chưa thể tính tổng tiền';
+            }
+            if (cartQrPaymentHint) {
+                cartQrPaymentHint.textContent = 'Vui lòng chọn địa chỉ giao hàng để tạo mã QR chính xác.';
+            }
+            return;
+        }
+        const amount = Math.max(0, Math.round(currentEstimatedTotal));
+        if (cartQrPaymentImage) {
+            cartQrPaymentImage.src = 'https://img.vietqr.io/image/MB-0344526861-compact2.png?amount='
+                + amount + '&addInfo=' + encodeURIComponent('GOLD GOOSE')
+                + '&accountName=Golden%20Goose';
+        }
+        if (cartQrPaymentAmount) {
+            cartQrPaymentAmount.textContent = formatCurrency.format(amount);
+        }
+        if (cartQrPaymentHint) {
+            cartQrPaymentHint.textContent = 'Số tiền QR đã bao gồm phí vận chuyển và giảm giá hiện tại. Sau khi đặt hàng, hệ thống tạo mã thanh toán riêng cho hóa đơn.';
+        }
+    }
+
+    function updateEstimatedTotal(amount) {
+        currentEstimatedTotal = Number.isFinite(amount) ? amount : null;
+        estimatedTotal.textContent = currentEstimatedTotal === null
+            ? 'Chưa thể tính'
+            : formatCurrency.format(currentEstimatedTotal);
+        updateCartQrPayment();
+    }
+
+    function validateDeliveryPhone(input) {
+        if (!input) {
+            return true;
+        }
+        const phone = input.value.trim();
+        const isValid = /^0\d{9}$/.test(phone);
+        input.setCustomValidity(!phone || isValid
+            ? ''
+            : 'Số điện thoại phải bắt đầu bằng 0 và gồm đúng 10 chữ số.');
+        return !phone || isValid;
+    }
+
+    [recipientPhoneInput, guestPhoneInput].forEach(input => {
+        if (!input) {
+            return;
+        }
+        input.addEventListener('input', () => validateDeliveryPhone(input));
+        input.addEventListener('invalid', () => validateDeliveryPhone(input));
+    });
+
+    function submitQuantityChange(input) {
+        const form = input.closest('form');
+        if (!form || input.value === input.defaultValue || !input.reportValidity()) {
+            return;
+        }
+        input.readOnly = true;
+        if (form.requestSubmit) {
+            form.requestSubmit();
+        } else {
+            form.submit();
+        }
+    }
+
+    quantityInputs.forEach(input => {
+        input.addEventListener('input', () => {
+            const maximum = Number(input.max);
+            if (Number.isFinite(maximum) && maximum >= 0 && Number(input.value) > maximum) {
+                input.value = maximum;
+            }
+            window.clearTimeout(quantitySubmitTimer);
+            quantitySubmitTimer = window.setTimeout(() => submitQuantityChange(input), 600);
+        });
+        input.addEventListener('change', () => submitQuantityChange(input));
+    });
+
+    function getSelectedDiscountAmount() {
+        if (!discountSelect) {
+            return 0;
+        }
+        const selectedDiscount = discountSelect.options[discountSelect.selectedIndex];
+        return selectedDiscount && selectedDiscount.dataset.discountAmount
+            ? Number(selectedDiscount.dataset.discountAmount)
+            : 0;
+    }
+
+    function updateDiscountPreview(discountAmount) {
+        if (discountPreview) {
+            discountPreview.textContent = discountAmount > 0
+                ? '-' + formatCurrency.format(discountAmount)
+                : formatCurrency.format(0);
+        }
+    }
+
+    function replaceAddressOptions(select, templates, matches, selectedValue) {
+        if (!select) {
+            return;
+        }
+        const options = templates
+            .filter(option => !option.value || matches(option))
+            .map(option => option.cloneNode(true));
+        select.replaceChildren(...options);
+        select.value = selectedValue && options.some(option => option.value === selectedValue)
+            ? selectedValue
+            : '';
+    }
+
+    function syncDistricts() {
+        const provinceId = String(provinceSelect.value || '').trim();
+        const selectedDistrictId = districtSelect.value;
+        replaceAddressOptions(
+            districtSelect,
+            districtOptionTemplates,
+            option => Boolean(provinceId) && String(option.dataset.idTinh || '').trim() === provinceId,
+            selectedDistrictId);
+        const availableDistricts = Array.from(districtSelect.options).filter(option => option.value);
+        if (!districtSelect.value && availableDistricts.length === 1) {
+            districtSelect.value = availableDistricts[0].value;
+        }
+        syncWards();
+    }
+
+    function syncWards() {
+        const provinceId = String(provinceSelect.value || '').trim();
+        const selectedWardId = wardSelect.value;
+        replaceAddressOptions(
+            wardSelect,
+            wardOptionTemplates,
+            option => Boolean(provinceId) && String(option.dataset.idTinh || '').trim() === provinceId,
+            selectedWardId);
+        updateShippingFee();
+    }
+
+    function syncDistrictFromWard() {
+        const selectedWard = wardSelect.options[wardSelect.selectedIndex];
+        const districtId = selectedWard && selectedWard.value ? selectedWard.dataset.idHuyen : '';
+        if (!districtId) {
+            districtSelect.value = '';
+            return false;
+        }
+        const matchingDistrict = Array.from(districtSelect.options)
+            .find(option => option.value === districtId);
+        if (!matchingDistrict) {
+            districtSelect.value = '';
+            return false;
+        }
+        districtSelect.value = districtId;
+        return true;
+    }
+
+    function updateLegacyShippingFee() {
+        const selectedDistrict = districtSelect.options[districtSelect.selectedIndex];
+        const shippingFee = selectedDistrict && selectedDistrict.dataset.shippingFee
+            ? Number(selectedDistrict.dataset.shippingFee)
+            : 0;
+        shippingFeePreview.textContent = shippingFee > 0
+            ? formatCurrency.format(shippingFee)
+            : 'Vui lòng chọn địa chỉ';
+        const discountAmount = getSelectedDiscountAmount();
+        updateDiscountPreview(discountAmount);
+        updateEstimatedTotal(Math.max(cartTotal - discountAmount + shippingFee, 0));
+    }
+
+    async function updateShippingFee() {
+        const discountAmount = getSelectedDiscountAmount();
+        updateDiscountPreview(discountAmount);
+        if (!provinceSelect.value || !districtSelect.value || !wardSelect.value) {
+            shippingFeePreview.textContent = 'Vui lòng chọn địa chỉ';
+            updateEstimatedTotal(Math.max(cartTotal - discountAmount, 0));
+            return false;
+        }
+        const csrf = document.querySelector('input[name="_csrf"]');
+        const headers = {'Content-Type': 'application/json'};
+        if (csrf) {
+            headers['X-CSRF-TOKEN'] = csrf.value;
+        }
+        try {
+            const response = await fetch('/api/shipping/calculate', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers,
+                body: JSON.stringify({
+                    provinceId: Number(provinceSelect.value), districtId: Number(districtSelect.value), wardId: Number(wardSelect.value),
+                    orderAmount: cartTotal, totalWeight: Number(document.querySelectorAll('.auto-update-quantity').length),
+                    shippingMethod: 'TIEU_CHUAN'
+                })
+            });
+            const quote = await response.json().catch(() => null);
+            if (!response.ok) {
+                throw new Error(quote?.message || 'Không thể tính phí vận chuyển.');
+            }
+            const shippingFee = Number(quote?.finalShippingFee);
+            if (!Number.isFinite(shippingFee) || shippingFee < 0) {
+                shippingFeePreview.textContent = 'Chưa thể tính phí vận chuyển.';
+                updateEstimatedTotal(null);
+                return false;
+            }
+            shippingFeePreview.textContent = formatCurrency.format(shippingFee);
+            updateEstimatedTotal(Math.max(cartTotal - discountAmount + shippingFee, 0));
+            return true;
+        } catch (error) {
+            shippingFeePreview.textContent = error?.message || 'Không thể tính phí vận chuyển.';
+            updateEstimatedTotal(null);
+            return false;
+        }
+    }
+
+    function toggleAddressForm(show) {
+        if (!addressFormFields) {
+            return;
+        }
+        addressFormFields.classList.toggle('is-hidden', !show);
+    }
+
+    function setAddressManagementMode(mode) {
+        const isEditing = mode === 'edit';
+        const isNew = mode === 'new';
+        editingAddressId = isEditing ? editingAddressId : '';
+        if (saveAddressQuestion) {
+            saveAddressQuestion.classList.toggle('is-hidden', !(isEditing || isNew));
+        }
+        if (saveNewAddressButton) {
+            saveNewAddressButton.classList.toggle('is-hidden', !isNew);
+        }
+        if (updateAddressButton) {
+            updateAddressButton.classList.toggle('is-hidden', !isEditing);
+        }
+        if (cancelEditAddressButton) {
+            cancelEditAddressButton.classList.toggle('is-hidden', !isEditing);
+        }
+        if (saveAddressCheckbox) {
+            saveAddressCheckbox.checked = false;
+            saveAddressCheckbox.closest('label').classList.toggle('is-hidden', isEditing);
+        }
+    }
+
+    function clearShippingAddress() {
+        provinceSelect.value = '';
+        districtSelect.value = '';
+        wardSelect.value = '';
+        if (detailInput) {
+            detailInput.value = '';
+        }
+        if (recipientPhoneInput) {
+            recipientPhoneInput.value = '';
+        }
+        syncDistricts();
+    }
+
+    function fillAddressManagementForm(form, addressId) {
+        if (!form) {
+            return false;
+        }
+        if (recipientPhoneInput && !validateDeliveryPhone(recipientPhoneInput)) {
+            recipientPhoneInput.reportValidity();
+            return false;
+        }
+        if (!provinceSelect.value || !districtSelect.value || !wardSelect.value || !detailInput.value.trim()
+            || (recipientPhoneInput && !recipientPhoneInput.value.trim())) {
+            alert('Vui lòng nhập đầy đủ tỉnh/thành phố, quận/huyện, phường/xã, địa chỉ chi tiết và số điện thoại người nhận.');
+            return false;
+        }
+        const addressIdInput = form.querySelector('input[name="idDiaChi"]');
+        if (addressIdInput) {
+            addressIdInput.value = addressId || '';
+        }
+        form.querySelector('input[name="idTinh"]').value = provinceSelect.value;
+        form.querySelector('input[name="idHuyen"]').value = districtSelect.value;
+        form.querySelector('input[name="idXa"]').value = wardSelect.value;
+        form.querySelector('input[name="diaChiGiaoHang"]').value = detailInput.value.trim();
+        const recipientPhoneField = form.querySelector('input[name="sdtNguoiNhan"]');
+        if (recipientPhoneField && recipientPhoneInput) {
+            recipientPhoneField.value = recipientPhoneInput.value.trim();
+        }
+        return true;
+    }
+
+    function submitAddressManagementForm(form, addressId) {
+        if (fillAddressManagementForm(form, addressId)) {
+            form.submit();
+        }
+    }
+
+    function applySavedAddressChoice(choice) {
+        if (!choice) {
+            return;
+        }
+        if (!choice.value) {
+            clearShippingAddress();
+            toggleAddressForm(true);
+            setAddressManagementMode('new');
+            if (selectedAddressSummary) {
+                selectedAddressSummary.textContent = 'Nhập địa chỉ nhận hàng mới';
+            }
+            if (selectedAddressTag) {
+                selectedAddressTag.textContent = 'Địa chỉ mới';
+            }
+            if (addressChoicePanel) {
+                addressChoicePanel.hidden = true;
+            }
+            return;
+        }
+        provinceSelect.value = choice.dataset.tinhId || '';
+        syncDistricts();
+        districtSelect.value = choice.dataset.huyenId || '';
+        syncWards();
+        wardSelect.value = choice.dataset.xaId || '';
+        if (detailInput) {
+            detailInput.value = choice.dataset.detail || '';
+        }
+        if (recipientPhoneInput) {
+            recipientPhoneInput.value = choice.dataset.phone || '';
+        }
+        toggleAddressForm(false);
+        setAddressManagementMode('saved');
+        if (selectedAddressSummary) {
+            selectedAddressSummary.textContent = choice.dataset.summary || '';
+        }
+        if (selectedAddressTag) {
+            selectedAddressTag.textContent = 'Đang chọn';
+        }
+        if (addressChoicePanel) {
+            addressChoicePanel.hidden = true;
+        }
+        updateShippingFee();
+    }
+
+    function showNewAddressFormOnManualEdit() {
+        if (editingAddressId) {
+            return;
+        }
+        const newAddressChoice = Array.from(savedAddressChoices).find(choice => !choice.value);
+        if (newAddressChoice && addressFormFields && !addressFormFields.classList.contains('is-hidden')) {
+            newAddressChoice.checked = true;
+            setAddressManagementMode('new');
+        }
+    }
+
+    function selectedOptionText(select) {
+        const option = select && select.options[select.selectedIndex];
+        return option && option.value ? option.textContent.trim() : '';
+    }
+
+    function showGuestAddressSummary() {
+        if (!guestShippingSelectedCard) {
+            return;
+        }
+        if (guestRecipientName) {
+            guestRecipientName.textContent = guestNameInput && guestNameInput.value.trim()
+                ? guestNameInput.value.trim()
+                : 'Khách lẻ';
+        }
+        if (guestRecipientEmail) {
+            guestRecipientEmail.textContent = guestEmailInput ? guestEmailInput.value.trim() : '';
+        }
+        if (guestSelectedAddressSummary) {
+            guestSelectedAddressSummary.textContent = [
+                detailInput.value.trim(),
+                selectedOptionText(wardSelect),
+                selectedOptionText(provinceSelect)
+            ].filter(Boolean).join(', ');
+        }
+        if (guestRecipientPhone) {
+            guestRecipientPhone.textContent = guestPhoneInput && guestPhoneInput.value.trim()
+                ? 'SĐT nhận hàng: ' + guestPhoneInput.value.trim()
+                : '';
+        }
+        guestShippingSelectedCard.classList.remove('is-hidden');
+        if (guestShippingRecipientFields) {
+            guestShippingRecipientFields.classList.add('is-hidden');
+        }
+        toggleAddressForm(false);
+    }
+
+    function validateGuestShippingRecipient() {
+        const requiredGuestInputs = [guestNameInput, guestEmailInput, guestPhoneInput];
+        for (const input of requiredGuestInputs) {
+            if (!input || !input.reportValidity()) {
+                return false;
+            }
+        }
+        return validateDeliveryPhone(guestPhoneInput);
+    }
+
+    function applySavedAddress() {
+        const checkedAddress = Array.from(savedAddressChoices).find(choice => choice.checked);
+        if (!checkedAddress) {
+            provinceSelect.value = '';
+            districtSelect.value = '';
+            wardSelect.value = '';
+            if (detailInput) {
+                detailInput.value = '';
+            }
+            syncDistricts();
+            return;
+        }
+        applySavedAddressChoice(checkedAddress);
+    }
+
+    function startEditAddress(button) {
+        editingAddressId = button.dataset.addressId || '';
+        provinceSelect.value = button.dataset.tinhId || '';
+        syncDistricts();
+        districtSelect.value = button.dataset.huyenId || '';
+        syncWards();
+        wardSelect.value = button.dataset.xaId || '';
+        if (detailInput) {
+            detailInput.value = button.dataset.detail || '';
+        }
+        if (recipientPhoneInput) {
+            recipientPhoneInput.value = button.dataset.phone || '';
+        }
+        const matchingChoice = Array.from(savedAddressChoices)
+            .find(choice => choice.value === editingAddressId);
+        if (matchingChoice) {
+            matchingChoice.checked = true;
+        }
+        toggleAddressForm(true);
+        setAddressManagementMode('edit');
+        if (selectedAddressSummary) {
+            selectedAddressSummary.textContent = 'Đang sửa địa chỉ nhận hàng';
+        }
+        if (selectedAddressTag) {
+            selectedAddressTag.textContent = 'Đang sửa';
+        }
+        if (addressChoicePanel) {
+            addressChoicePanel.hidden = true;
+        }
+        updateShippingFee();
+    }
+
+    function cancelEditAddress() {
+        setAddressManagementMode('saved');
+        applySavedAddress();
+    }
+
+    if (discountSelect) {
+        discountSelect.addEventListener('change', updateShippingFee);
+    }
+    if (paymentMethodSelect) {
+        paymentMethodSelect.addEventListener('change', updateCartQrPayment);
+    }
+    if (toggleAddressPanel && addressChoicePanel) {
+        toggleAddressPanel.addEventListener('click', () => {
+            addressChoicePanel.hidden = !addressChoicePanel.hidden;
+        });
+    }
+    if (closeAddressPanel && addressChoicePanel) {
+        closeAddressPanel.addEventListener('click', () => {
+            addressChoicePanel.hidden = true;
+        });
+    }
+    savedAddressChoices.forEach(choice => {
+        choice.addEventListener('change', () => applySavedAddressChoice(choice));
+    });
+    editAddressButtons.forEach(button => {
+        button.addEventListener('click', () => startEditAddress(button));
+    });
+    if (saveNewAddressButton) {
+        saveNewAddressButton.addEventListener('click', () => {
+            submitAddressManagementForm(createShippingAddressForm, '');
+        });
+    }
+    if (updateAddressButton) {
+        updateAddressButton.addEventListener('click', () => {
+            submitAddressManagementForm(updateShippingAddressForm, editingAddressId);
+        });
+    }
+    if (cancelEditAddressButton) {
+        cancelEditAddressButton.addEventListener('click', cancelEditAddress);
+    }
+    if (updateGuestAddressButton) {
+        updateGuestAddressButton.addEventListener('click', async () => {
+            if (!validateGuestShippingRecipient()) {
+                if (guestPhoneInput && !validateDeliveryPhone(guestPhoneInput)) {
+                    guestPhoneInput.reportValidity();
+                }
+                return;
+            }
+            if (!provinceSelect.value || !wardSelect.value || !detailInput.value.trim() || !syncDistrictFromWard()) {
+                guestAddressUpdateMessage.textContent = 'Vui lòng chọn đầy đủ tỉnh/thành phố, phường/xã và nhập địa chỉ chi tiết.';
+                guestAddressUpdateMessage.classList.remove('is-hidden');
+                return;
+            }
+            updateGuestAddressButton.disabled = true;
+            const updated = await updateShippingFee();
+            updateGuestAddressButton.disabled = false;
+            guestAddressUpdateMessage.textContent = updated
+                ? 'Đã cập nhật địa chỉ và phí vận chuyển.'
+                : 'Chưa thể cập nhật phí vận chuyển. Vui lòng kiểm tra lại địa chỉ.';
+            guestAddressUpdateMessage.classList.remove('is-hidden');
+            if (updated) {
+                showGuestAddressSummary();
+            }
+        });
+    }
+    if (editGuestAddressButton) {
+        editGuestAddressButton.addEventListener('click', () => {
+            guestShippingSelectedCard.classList.add('is-hidden');
+            if (guestShippingRecipientFields) {
+                guestShippingRecipientFields.classList.remove('is-hidden');
+            }
+            toggleAddressForm(true);
+            guestAddressUpdateMessage.classList.add('is-hidden');
+            provinceSelect.focus();
+        });
+    }
+    if (savedAddressChoices.length > 0) {
+        applySavedAddress();
+    }
+    provinceSelect.addEventListener('change', () => {
+        syncDistricts();
+        showNewAddressFormOnManualEdit();
+    });
+    provinceSelect.addEventListener('input', syncDistricts);
+    districtSelect.addEventListener('change', () => {
+        syncWards();
+        showNewAddressFormOnManualEdit();
+    });
+    wardSelect.addEventListener('change', () => {
+        syncDistrictFromWard();
+        showNewAddressFormOnManualEdit();
+        updateShippingFee();
+    });
+    if (detailInput) {
+        detailInput.addEventListener('input', showNewAddressFormOnManualEdit);
+    }
+    syncDistricts();
+    updateCartQrPayment();
+</script>
+    <script th:src="@{/js/portal-tab-session.js}"></script>
+    <script th:src="@{/js/shopping-chatbot.js}"></script>
+<script th:src="@{/js/gg-spa.js}"></script>
+</body>
+</html>

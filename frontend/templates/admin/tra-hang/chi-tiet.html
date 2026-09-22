@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chi tiết trả hàng | Gold Goose</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <style>
+        .proof-modal { max-width: min(90vw, 860px); max-height: 90vh; padding: 14px; border: 0; border-radius: 14px; background: #fff; box-shadow: 0 24px 70px rgba(0, 0, 0, .45); }
+        .proof-modal::backdrop { background: rgba(0, 0, 0, .62); }
+        .proof-modal img { display: block; max-width: min(84vw, 800px); max-height: 76vh; object-fit: contain; border-radius: 8px; }
+        .proof-modal-actions { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <a class="brand-mark" th:href="@{/mua-hang/san-pham}"><img th:src="@{/images/logo-golden-goose.png}" alt="Gold Goose"></a>
+        <p class="nav-group-label">Tổng quan</p>
+        <a th:href="@{/admin}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+        <a th:href="@{/admin/thong-ke}"><i class="bi bi-bar-chart-line"></i><span>Thống kê</span></a>
+        <p class="nav-group-label" th:if="${canManageEmployees}">Quản trị hệ thống</p>
+        <a th:if="${canManageEmployees}" th:href="@{/admin/nhan-vien}"><i class="bi bi-person-badge"></i><span>Quản lý nhân viên</span></a>
+        <p class="nav-group-label">Hãng &amp; sản phẩm</p>
+        <a th:href="@{/admin/danh-muc}"><i class="bi bi-tags"></i><span>Hãng</span></a>
+        <a th:href="@{/admin/san-pham}"><i class="bi bi-box-seam"></i><span>Sản phẩm</span></a>
+        <a th:href="@{/admin/san-pham-chi-tiet}"><i class="bi bi-grid-3x3-gap"></i><span>Biến thể sản phẩm</span></a>
+        <a th:href="@{/admin/quan-ly-kho}"><i class="bi bi-boxes"></i><span>Nhập hàng</span></a>
+        <a th:href="@{/admin/quan-ly-kho/hang-loi}"><i class="bi bi-exclamation-triangle"></i><span>Xử lý hàng lỗi</span></a>
+        <a th:href="@{/admin/kich-thuoc}"><i class="bi bi-rulers"></i><span>Size</span></a>
+        <a th:href="@{/admin/mau-sac}"><i class="bi bi-palette"></i><span>Màu sắc</span></a>
+        <a th:href="@{/admin/chat-lieu}"><i class="bi bi-layers"></i><span>Chất liệu</span></a>
+        <a th:href="@{/admin/kieu-dang}"><i class="bi bi-bounding-box"></i><span>Kiểu dáng</span></a>
+        <p class="nav-group-label">Kinh doanh</p>
+        <a th:href="@{/nhan-vien/ban-hang-tai-quay(menu=true)}"><i class="bi bi-shop"></i><span>Bán hàng tại quầy</span></a>
+        <a th:href="@{/admin/khach-hang}"><i class="bi bi-people"></i><span>Khách hàng</span></a>
+        <a th:href="@{/admin/nap-tien}"><i class="bi bi-wallet2"></i><span>Yêu cầu nạp tiền</span></a>
+        <a th:href="@{/admin/hoa-don}"><i class="bi bi-receipt"></i><span>Hóa đơn</span></a>
+        <a class="active" th:href="${basePath}"><i class="bi bi-arrow-counterclockwise"></i><span>Yêu cầu trả hàng</span></a>
+        <a th:href="@{/admin/ma-giam-gia}"><i class="bi bi-percent"></i><span>Mã giảm giá</span></a>
+        <a th:href="@{/admin/dot-giam-gia}"><i class="bi bi-calendar2-week"></i><span>Đợt giảm giá</span></a>
+    </aside>
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <div>
+                <p class="breadcrumb">Yêu cầu trả hàng</p>
+                <h1 th:text="${item.maYeuCau}">TH123</h1>
+            </div>
+            <div class="admin-user"><a class="btn btn-secondary btn-sm" th:href="${basePath}">Quay lại</a></div>
+        </header>
+        <div class="admin-content">
+            <div class="alert success" th:if="${success}" th:text="${success}"></div>
+            <div class="alert error" th:if="${error}" th:text="${error}"></div>
+            <div class="card">
+                <p class="section-title">Thông tin yêu cầu</p>
+                <p><strong>Đơn hàng:</strong> <span th:text="${'#' + item.hoaDon.id}">#1</span></p>
+                <p><strong>Khách hàng:</strong> <span th:text="${item.hoaDon.tenNguoiNhanHienThi}">Khách</span></p>
+                <p><strong>Lý do:</strong> <span th:text="${item.lyDo}">Sai size</span></p>
+                <p><strong>Ghi chú:</strong> <span th:text="${item.ghiChu ?: 'Không có'}">Không có</span></p>
+                <p><strong>Trạng thái:</strong> <span class="status-pill warning" th:text="${item.trangThaiHienThi}">Chờ xác nhận</span></p>
+                <p><strong>Số tiền hoàn:</strong> <span th:text="${#numbers.formatDecimal(item.soTienHoan, 0, 'COMMA', 0, 'POINT') + ' đ'}">0 đ</span></p>
+                <p th:if="${item.phuongThucHoan}"><strong>Phương thức khách chọn:</strong> <span th:text="${item.phuongThucHoan}">Hoàn vào ví nội bộ</span></p>
+                <p th:if="${item.phuongThucHoan == 'Hoàn qua tài khoản ngân hàng'}"><strong>Số tài khoản:</strong> <span th:text="${item.soTaiKhoanHoan}">0123456789</span></p>
+                <p th:if="${item.nganHangHoan}"><strong>Ngân hàng:</strong> <span th:text="${item.nganHangHoan}">Vietcombank</span></p>
+                <p th:if="${item.phuongThucHoan == 'Hoàn qua tài khoản ngân hàng'}"><strong>Chủ tài khoản:</strong> <span th:text="${item.tenChuTaiKhoanHoan}">NGUYEN VAN A</span></p>
+                <div class="form-actions no-print" th:if="${!#lists.isEmpty(evidenceImages)}">
+                    <button th:each="evidenceImage, evidenceStatus : ${evidenceImages}" class="btn btn-secondary btn-sm" type="button"
+                            th:attr="data-proof-src=${evidenceImage.duongDan}"
+                            th:text="${'Xem ảnh minh chứng ' + (evidenceStatus.index + 1)}">Xem ảnh minh chứng</button>
+                </div>
+                <p th:if="${#lists.isEmpty(evidenceImages) and !#strings.isEmpty(item.duongDanMinhChung)}" class="no-print"><button class="btn btn-secondary btn-sm" type="button"
+                    th:attr="data-proof-src=${item.duongDanMinhChung}">Xem minh chứng</button></p>
+            </div>
+            <div class="card">
+                <p class="section-title">Sản phẩm trả</p>
+                <table>
+                    <thead><tr><th>Sản phẩm</th><th>Số lượng</th><th>Tiền hoàn</th></tr></thead>
+                    <tbody>
+                    <tr th:each="detail : ${details}">
+                        <td th:text="${detail.hoaDonChiTiet.sanPhamChiTiet.sanPham.tenSanPham}">Giày</td>
+                        <td th:text="${detail.soLuong}">1</td>
+                        <td th:text="${#numbers.formatDecimal(detail.soTienHoan, 0, 'COMMA', 0, 'POINT') + ' đ'}">0 đ</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card" th:if="${item.trangThai != 'DA_HOAN_TIEN' and item.trangThai != 'TU_CHOI' and item.trangThai != 'DA_HUY'}">
+                <p class="section-title">Xử lý</p>
+                <form class="form-actions" th:action="${basePath + '/' + item.id + '/trang-thai'}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <select name="trangThai">
+                        <option value="DA_XAC_NHAN">Duyệt yêu cầu</option>
+                        <option value="DANG_GUI_HANG">Khách đang gửi hàng về</option>
+                        <option value="DA_NHAN_HANG">Đã nhận hàng</option>
+                        <option value="DANG_KIEM_TRA">Đang kiểm tra</option>
+                        <option value="TU_CHOI">Từ chối</option>
+                    </select>
+                    <input name="ghiChu" placeholder="Ghi chú hoặc lý do từ chối">
+                    <button class="btn btn-gold" type="submit">Cập nhật</button>
+                </form>
+                <form class="form-actions" th:action="${basePath + '/' + item.id + '/hoan-tien'}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <label class="checkbox-row"><input type="checkbox" name="sanPhamLoi" value="true"><span>Sản phẩm lỗi (không nhập lại kho)</span></label>
+                    <p class="help-text">Phương thức khách chọn: <strong th:text="${item.phuongThucHoan ?: 'Khách chưa chọn phương thức hoàn tiền'}">Khách chưa chọn phương thức hoàn tiền</strong></p>
+                    <button class="btn btn-success" type="submit"
+                            th:disabled="${#strings.isEmpty(item.phuongThucHoan)}"
+                            th:title="${#strings.isEmpty(item.phuongThucHoan) ? 'Khách chưa chọn phương thức hoàn tiền' : 'Hoàn tiền và nhập lại sản phẩm'}">Hoàn tiền và nhập lại sản phẩm</button>
+                </form>
+            </div>
+            <div class="card">
+                <p class="section-title">Lịch sử xử lý</p>
+                <p th:each="history : ${histories}">
+                    <strong th:text="${history.trangThai}">STATUS</strong>
+                    <span th:text="${history.noiDung}">Nội dung</span>
+                    <small th:text="${history.ngayTao != null ? #temporals.format(history.ngayTao, 'dd/MM/yyyy HH:mm') : ''}"></small>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+<dialog id="proofModal" class="proof-modal">
+    <div class="proof-modal-actions"><button id="closeProofModal" class="btn btn-secondary" type="button">Đóng</button></div>
+    <img id="proofModalImage" alt="Ảnh minh chứng">
+</dialog>
+<script th:src="@{/js/portal-tab-session.js}"></script>
+<script>
+    const proofModal = document.getElementById('proofModal');
+    const proofModalImage = document.getElementById('proofModalImage');
+    document.querySelectorAll('[data-proof-src]').forEach(button => button.addEventListener('click', () => {
+        proofModalImage.src = button.dataset.proofSrc;
+        proofModal.showModal();
+    }));
+    document.getElementById('closeProofModal').addEventListener('click', () => proofModal.close());
+    proofModal.addEventListener('click', event => { if (event.target === proofModal) proofModal.close(); });
+</script>
+<script th:src="@{/js/gg-spa.js}"></script>
+</body>
+</html>

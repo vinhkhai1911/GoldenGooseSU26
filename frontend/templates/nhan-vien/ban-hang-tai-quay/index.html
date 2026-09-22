@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bán hàng tại quầy | Gold Goose</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <style>
+        .counter-receipt { display: none; }
+
+        @media print {
+            @page { size: 80mm auto; margin: 4mm; }
+            .admin-sidebar, .admin-topbar, .no-print, .pos-sale-products,
+            .admin-content > :not(.counter-receipt) { display: none !important; }
+            .admin-shell, .admin-main, .admin-content {
+                display: block !important;
+                width: 100% !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #fff !important;
+            }
+            .counter-receipt {
+                display: block !important;
+                width: 72mm !important;
+                margin: 0 auto !important;
+                color: #111 !important;
+                font: 12px/1.35 Arial, sans-serif !important;
+            }
+            .counter-receipt img { max-width: 34mm !important; max-height: 22mm !important; }
+            .counter-receipt table { width: 100% !important; border-collapse: collapse !important; }
+            .counter-receipt th, .counter-receipt td { padding: 4px 0 !important; vertical-align: top !important; }
+            .counter-receipt .receipt-items th { border-bottom: 1px dashed #222 !important; }
+            .counter-receipt .receipt-items td { border-bottom: 1px dashed #777 !important; }
+            .counter-receipt .receipt-total { border-top: 1px dashed #222 !important; margin-top: 7px !important; }
+        }
+
+        #counterProductFilterForm[hidden], #counterProductPanel[hidden] {
+            display: none !important;
+        }
+
+        .pos-card-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .pos-card-heading .section-title {
+            margin-bottom: 0;
+        }
+
+        #counterProductPanel:not([hidden]) {
+            position: fixed;
+            inset: 0;
+            z-index: 1200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4vh 4vw;
+            overflow-y: auto;
+            background: rgba(20, 24, 62, .58);
+        }
+
+        #counterProductPanel > .card {
+            width: min(1420px, 100%);
+            max-height: 92vh;
+            margin: auto;
+            overflow: auto;
+            box-shadow: 0 24px 60px rgba(14, 18, 56, .34);
+        }
+
+        #counterProductPanel .table-wrap {
+            max-height: 48vh;
+            overflow: auto;
+        }
+
+        body.counter-product-modal-open {
+            overflow: hidden;
+        }
+
+        @media (min-width: 1081px) {
+            .admin-content:has(#counterInvoiceInfo) {
+                display: grid;
+                grid-template-columns: minmax(0, 1.7fr) minmax(340px, 1fr);
+                gap: 22px;
+                align-items: start;
+            }
+
+            .admin-content:has(#counterInvoiceInfo) > .alert {
+                grid-column: 1 / -1;
+            }
+
+            #counterInvoiceInfo {
+                grid-column: 2;
+                grid-row: 2;
+                margin-bottom: 0 !important;
+            }
+
+            .pos-layout {
+                display: contents;
+            }
+
+            .pos-invoice-details {
+                grid-column: 1;
+                grid-row: 2;
+            }
+
+            .pos-sale-products {
+                grid-column: 1 / -1;
+                grid-row: 3;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <a class="brand-mark" th:href="@{/mua-hang/san-pham}"><img th:src="@{/images/logo-golden-goose.png}" alt="Gold Goose"></a>
+        <p class="nav-group-label">Tổng quan</p>
+        <a th:href="${dashboardUrl}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+        <a th:href="${statisticsUrl}"><i class="bi bi-bar-chart-line"></i><span>Thống kê</span></a>
+        <p class="nav-group-label" th:if="${canManageEmployees}">Quản trị hệ thống</p>
+        <a th:if="${canManageEmployees}" th:href="@{/admin/nhan-vien}"><i class="bi bi-person-badge"></i><span>Quản lý nhân viên</span></a>
+        <p class="nav-group-label">Hãng &amp; sản phẩm</p>
+        <a th:href="@{/admin/danh-muc}"><i class="bi bi-tags"></i><span>Hãng</span></a>
+        <a th:href="@{/admin/san-pham}"><i class="bi bi-box-seam"></i><span>Sản phẩm</span></a>
+        <a th:href="@{/admin/san-pham-chi-tiet}"><i class="bi bi-grid-3x3-gap"></i><span>Biến thể sản phẩm</span></a>
+        <a th:href="@{/admin/quan-ly-kho}"><i class="bi bi-boxes"></i><span>Nhập hàng</span></a>
+        <a th:href="@{/admin/kich-thuoc}"><i class="bi bi-rulers"></i><span>Size</span></a>
+        <a th:href="@{/admin/mau-sac}"><i class="bi bi-palette"></i><span>Màu sắc</span></a>
+        <a th:href="@{/admin/chat-lieu}"><i class="bi bi-layers"></i><span>Chất liệu</span></a>
+        <a th:href="@{/admin/kieu-dang}"><i class="bi bi-bounding-box"></i><span>Kiểu dáng</span></a>
+        <p class="nav-group-label">Kinh doanh</p>
+        <a class="active" th:href="@{/nhan-vien/ban-hang-tai-quay(menu=true)}"><i class="bi bi-shop"></i><span>Bán hàng tại quầy</span></a>
+        <a th:href="@{/admin/khach-hang}"><i class="bi bi-people"></i><span>Khách hàng</span></a>
+        <a th:href="@{/admin/nap-tien}"><i class="bi bi-wallet2"></i><span>Yêu cầu nạp tiền</span></a>
+        <a th:if="${canManageEmployees}" th:href="@{/admin/tra-hang}"><i class="bi bi-arrow-counterclockwise"></i><span>Yêu cầu trả hàng</span></a>
+        <a th:unless="${canManageEmployees}" th:href="@{/nhan-vien/tra-hang}"><i class="bi bi-arrow-counterclockwise"></i><span>Yêu cầu trả hàng</span></a>
+        <a th:href="@{/admin/hoa-don}"><i class="bi bi-receipt"></i><span>Hóa đơn</span></a>
+        <a th:href="@{/admin/ma-giam-gia}"><i class="bi bi-percent"></i><span>Mã giảm giá</span></a>
+        <a th:href="${chatUrl}"><i class="bi bi-chat-dots"></i><span>Chat khách hàng</span></a>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <div>
+                <p class="breadcrumb" th:text="${portalLabel}">Nhân viên</p>
+                <h1>Bán hàng tại quầy</h1>
+            </div>
+            <div class="admin-user">
+                <a class="btn btn-secondary btn-sm" th:href="${dashboardUrl}"><i class="bi bi-speedometer2"></i> Trang làm việc</a>
+                <a class="btn btn-secondary btn-sm" th:href="@{/admin/hoa-don}"><i class="bi bi-receipt"></i> Hóa đơn</a>
+                <form th:action="@{/logout}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="portal" value="management">
+                    <button class="btn btn-ghost" type="submit" title="Đăng xuất"><i class="bi bi-box-arrow-right"></i></button>
+                </form>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div class="alert success" th:if="${success}" th:text="${success}"></div>
+            <div class="alert info" th:if="${info}" th:text="${info}"></div>
+            <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+            <section class="counter-receipt"
+                     th:if="${hoaDon != null && (hoaDon.trangThaiDon == 'HOAN_THANH' or hoaDon.trangThaiDon == 'DA_XAC_NHAN')}">
+                <div style="text-align: center; margin-bottom: 8px;">
+                    <img th:src="@{/images/logo-golden-goose.png}" alt="Gold Goose">
+                    <h1 style="font-size: 18px; margin: 3px 0;">Gold Goose</h1>
+                    <h2 style="font-size: 15px; margin: 0;">HÓA ĐƠN BÁN HÀNG</h2>
+                    <p style="margin: 6px 0 0; font-size: 11px; color: #4d4d5f;">120 Phố Bắc Cầu, Bắc Cầu 3, Bồ Đề, Hà Nội, Việt Nam</p>
+                </div>
+                <table class="receipt-meta">
+                    <tbody>
+                    <tr><th align="left">Mã hóa đơn:</th><td align="right" th:text="${'GG' + hoaDon.id}">GG1</td></tr>
+                    <tr><th align="left">Khách hàng:</th><td align="right" th:text="${hoaDon.tenNguoiNhanHienThi ?: 'Khách lẻ'}">Khách lẻ</td></tr>
+                    <tr th:if="${hoaDon.sdtNguoiNhanHienThi != null}"><th align="left">Số điện thoại:</th><td align="right" th:text="${hoaDon.sdtNguoiNhanHienThi}">0912345678</td></tr>
+                    <tr><th align="left">Ngày:</th><td align="right" th:text="${hoaDon.ngayTao != null ? #temporals.format(hoaDon.ngayTao, 'HH:mm:ss dd/MM/yyyy') : ''}">12:00:00 12/08/2026</td></tr>
+                    <tr><th align="left">Thanh toán:</th><td align="right" th:text="${paymentMethods[hoaDon.phuongThucThanhToan] ?: 'Tiền mặt'}">Tiền mặt</td></tr>
+                    </tbody>
+                </table>
+                <table class="receipt-items" style="margin-top: 8px;">
+                    <thead>
+                    <tr><th align="left">Sản phẩm</th><th align="center">SL</th><th align="right">Giá</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="item : ${items}">
+                        <td>
+                            <span th:text="${item.sanPhamChiTiet != null && item.sanPhamChiTiet.sanPham != null ? item.sanPhamChiTiet.sanPham.tenSanPham : 'Sản phẩm'}">Giày Gold Goose</span>
+                            <br>
+                            <small th:text="${(item.sanPhamChiTiet != null && item.sanPhamChiTiet.kichThuoc != null ? item.sanPhamChiTiet.kichThuoc.tenKichThuoc : '') + ' · ' + (item.sanPhamChiTiet != null && item.sanPhamChiTiet.mauSac != null ? item.sanPhamChiTiet.mauSac.tenMau : '')}">40 · Trắng</small>
+                        </td>
+                        <td align="center" th:text="${item.soLuong}">1</td>
+                        <td align="right" th:text="${#numbers.formatDecimal(item.thanhTien, 0, 'COMMA', 0, 'POINT') + ' đ'}">0 đ</td>
+                    </tr>
+                    </tbody>
+                </table>
+                <table class="receipt-total">
+                    <tbody>
+                    <tr><th align="left">Tạm tính:</th><td align="right" th:text="${#numbers.formatDecimal(subtotal, 0, 'COMMA', 0, 'POINT') + ' đ'}">0 đ</td></tr>
+                    <tr><th align="left">Giảm giá:</th><td align="right" th:text="${#numbers.formatDecimal(discountAmount, 0, 'COMMA', 0, 'POINT') + ' đ'}">0 đ</td></tr>
+                    <tr style="font-size: 14px;"><th align="left">TỔNG CỘNG:</th><th align="right" th:text="${#numbers.formatDecimal(hoaDon.tongTien, 0, 'COMMA', 0, 'POINT') + ' đ'}">0 đ</th></tr>
+                    </tbody>
+                </table>
+                <p style="margin: 14px 0 0; text-align: center; font-style: italic;">Cảm ơn quý khách đã mua hàng tại Gold Goose!</p>
+            </section>
+
+            <div id="counterInvoiceInfo" class="card" style="margin-bottom: 20px;">
+                <p class="section-title"><i class="bi bi-receipt-cutoff"></i> Thông tin hóa đơn</p>
+
+                <div class="alert success" th:if="${hoaDon != null}">
+                    Hóa đơn #<strong th:text="${hoaDon.id}">1</strong>
+                    -
+                    <strong th:text="${hoaDon.trangThaiHienThi}">Chờ xác nhận</strong>
+                </div>
+                <div class="form-actions no-print" th:if="${hoaDon != null && (hoaDon.trangThaiDon == 'HOAN_THANH' or hoaDon.trangThaiDon == 'DA_XAC_NHAN')}">
+                    <button class="btn btn-secondary" type="button" onclick="window.print()">
+                        <i class="bi bi-printer"></i> In hóa đơn tại quầy
+                    </button>
+                </div>
+                <div class="alert info no-print" th:if="${hoaDon != null && !#lists.isEmpty(pendingCounterInvoices)}">
+                    Hóa đơn chờ khác:
+                    <a th:each="pendingInvoice, status : ${pendingCounterInvoices}"
+                       th:href="@{/nhan-vien/ban-hang-tai-quay(hoaDonId=${pendingInvoice.id})}"
+                       th:text="${'#' + pendingInvoice.id + (status.last ? '' : ', ')}">#1</a>
+                </div>
+
+                <form id="createCounterInvoiceForm" class="entity-form"
+                      th:if="${hoaDon == null}"
+                      th:action="@{/nhan-vien/ban-hang-tai-quay/hoa-don}"
+                      data-create-counter-invoice
+                      method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                    <div class="form-grid">
+                        <div>
+                            <label for="createCustomer">Khách hàng</label>
+                            <select id="createCustomer" name="idNguoiDung">
+                                <option value="">Khách lẻ</option>
+                                <option th:each="customer : ${customers}"
+                                        th:value="${customer.id}"
+                                        th:text="${customer.hoTen + ' - ' + customer.email}">
+                                    Nguyễn Văn A - khach@example.com
+                                </option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="createDiscount">Khuyến mãi tự động</label>
+                            <input type="hidden" name="discountSelectionManuallyChanged" value="false">
+                            <select id="createDiscount" name="idMaGiamGia"
+                                    onchange="this.form.querySelector('[name=discountSelectionManuallyChanged]').value='true'">
+                                <option value="">Không áp dụng</option>
+                                <option th:each="voucher : ${maGiamGias}"
+                                        th:value="${voucher.id}"
+                                        th:disabled="${!voucher.dangHoatDong || voucher.hetHan || voucher.hetLuot || voucher.chuaBatDau}"
+                                        th:text="${voucher.maCode + ' - ' + voucher.moTaGiamGia + ' - còn ' + voucher.soLuongConLai}">
+                                    SALE10 - 10%
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+                    <p class="help-text">Sau khi thêm sản phẩm, hệ thống sẽ tự chọn mã giảm giá tốt nhất cho khách hàng đã đăng ký. Nhân viên vẫn có thể đổi mã theo yêu cầu của khách.</p>
+                    <p class="help-text" th:if="${!canCreatePendingInvoice}">
+                        Đã có tối đa <strong th:text="${maxPendingCounterInvoices}">5</strong> hóa đơn chờ tại quầy.
+                        Vui lòng thanh toán hoặc hủy một hóa đơn trước khi tạo mới.
+                    </p>
+                    <div class="table-wrap" th:if="${!#lists.isEmpty(pendingCounterInvoices)}" style="margin-top: 12px;">
+                        <table>
+                            <thead>
+                            <tr>
+                                <th>Hóa đơn chờ</th>
+                                <th>Khách hàng</th>
+                                <th class="action-col">Thao tác</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="pendingInvoice : ${pendingCounterInvoices}">
+                                <td th:text="${'#' + pendingInvoice.id}">#1</td>
+                                <td th:text="${pendingInvoice.nguoiDung != null ? pendingInvoice.nguoiDung.hoTen : 'Khách lẻ'}">Khách lẻ</td>
+                                <td class="action-col">
+                                    <a class="btn btn-sm btn-secondary"
+                                       th:href="@{/nhan-vien/ban-hang-tai-quay(hoaDonId=${pendingInvoice.id})}">Mở hóa đơn</a>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn btn-gold" type="submit" th:disabled="${!canCreatePendingInvoice}">
+                            <i class="bi bi-plus-lg"></i> Tạo hóa đơn tại quầy
+                        </button>
+                    </div>
+                </form>
+
+                <form class="entity-form"
+                      th:if="${hoaDon != null}"
+                      th:action="@{/nhan-vien/ban-hang-tai-quay/{id}/thong-tin(id=${hoaDon.id})}"
+                      method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+
+                    <div class="form-grid">
+                        <div>
+                            <label for="updateCustomer">Khách hàng</label>
+                            <select id="updateCustomer" name="idNguoiDung" th:disabled="${!activeInvoice}">
+                                <option value="" th:selected="${hoaDon.nguoiDung == null}">Khách lẻ</option>
+                                <option th:each="customer : ${customers}"
+                                        th:value="${customer.id}"
+                                        th:selected="${hoaDon.nguoiDung != null && customer.id == hoaDon.nguoiDung.id}"
+                                        th:text="${customer.hoTen + ' - ' + customer.email}">
+                                    Nguyễn Văn A - khach@example.com
+                                </option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="updateDiscount">Khuyến mãi tự động</label>
+                            <input type="hidden" name="discountSelectionManuallyChanged" value="false">
+                            <select id="updateDiscount" name="idMaGiamGia" th:disabled="${!activeInvoice}"
+                                    onchange="this.form.querySelector('[name=discountSelectionManuallyChanged]').value='true'">
+                                <option value="" th:selected="${hoaDon.maGiamGia == null}">Không áp dụng</option>
+                                 <option th:each="voucher : ${maGiamGias}"
+                                         th:value="${voucher.id}"
+                                         th:data-discount-amount="${discountAmountsById[voucher.id]}"
+                                         th:selected="${hoaDon.maGiamGia != null && voucher.id == hoaDon.maGiamGia.id}"
+                                        th:disabled="${!voucher.dangHoatDong
+                                                || voucher.hetHan
+                                                || voucher.hetLuot
+                                                || voucher.chuaBatDau
+                                                || !discountAmountsById.containsKey(voucher.id)}"
+                                        th:text="${voucher.maCode + ' - ' + voucher.moTaGiamGia + ' - còn ' + voucher.soLuongConLai}">
+                                    SALE10 - 10%
+                                </option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="alert info" th:if="${activeInvoice && !#lists.isEmpty(suggestedDiscounts)}" style="margin-top: 14px;">
+                        <strong th:if="${hoaDon.tuDongChonMaGiamGia && hoaDon.maGiamGia != null}">
+                            Đã tự động áp dụng mã tốt nhất: <span th:text="${hoaDon.maGiamGia.maCode}">SALE10</span>
+                        </strong>
+                        <strong th:unless="${hoaDon.tuDongChonMaGiamGia && hoaDon.maGiamGia != null}">Gợi ý mã giảm giá tốt nhất:</strong>
+                        <div th:each="voucher, iter : ${suggestedDiscounts}" th:if="${iter.index < 3}">
+                            <span th:text="${voucher.maCode}">SALE10</span>
+                            <span> - giảm </span>
+                            <strong th:text="${#numbers.formatDecimal(discountAmountsById[voucher.id], 0, 'COMMA', 0, 'POINT') + ' đ'}">0 đ</strong>
+                        </div>
+                    </div>
+
+                    <p class="help-text" style="margin-top: 16px;">
+                        <i class="bi bi-shop"></i> Bán hàng tại quầy: khách nhận hàng trực tiếp tại cửa hàng. Không áp dụng giao tận nhà hoặc phí vận chuyển.
+                    </p>
+
+                    <div class="form-actions" th:if="${activeInvoice}">
+                        <button class="btn btn-gold" type="submit"><i class="bi bi-check-lg"></i> Cập nhật hóa đơn</button>
+                        <button class="btn btn-secondary" type="submit"
+                                th:if="${hoaDon.nguoiDung != null && !hoaDon.tuDongChonMaGiamGia}"
+                                th:formaction="@{/nhan-vien/ban-hang-tai-quay/{id}/ap-dung-ma-tot-nhat(id=${hoaDon.id})}">
+                            <i class="bi bi-magic"></i> Dùng mã tốt nhất
+                        </button>
+                    </div>
+                </form>
+
+                <form th:if="${hoaDon != null && activeInvoice}"
+                      th:action="@{/nhan-vien/ban-hang-tai-quay/{id}/huy(id=${hoaDon.id})}"
+                      method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <div class="form-actions">
+                        <button class="btn btn-danger" type="submit"><i class="bi bi-x-lg"></i> Hủy hóa đơn</button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="pos-layout">
+                    <div id="counterProductPanel" class="pos-sale-products" role="dialog" aria-modal="true"
+                         aria-labelledby="counterProductPanelTitle" th:hidden="${!showProducts}">
+                    <div class="card">
+                        <div class="pos-card-heading">
+                            <p id="counterProductPanelTitle" class="section-title"><i class="bi bi-search"></i> Danh sách sản phẩm</p>
+                            <a id="counterCloseProductModal" class="btn btn-secondary btn-sm"
+                               th:href="@{/nhan-vien/ban-hang-tai-quay(hoaDonId=${hoaDon != null ? hoaDon.id : null})}">
+                                <i class="bi bi-x-lg"></i> Đóng
+                            </a>
+                        </div>
+
+                        <div class="form-actions no-print" style="margin-bottom: 16px;">
+                            <button id="counterFilterToggle" class="btn btn-gold" type="button"
+                                    aria-controls="counterProductFilterForm" aria-expanded="false">
+                                <i class="bi bi-funnel"></i> Lọc sản phẩm
+                            </button>
+                        </div>
+
+                        <form id="counterProductFilterForm" class="search-form" th:action="@{/nhan-vien/ban-hang-tai-quay}" method="get"
+                              th:hidden="${!showProducts}">
+                            <input th:if="${hoaDon != null}" type="hidden" name="hoaDonId" th:value="${hoaDon.id}">
+                            <input type="hidden" name="showProducts" value="true">
+                            <div class="counter-product-filters">
+                                <div>
+                                    <label for="counterProduct">Sản phẩm</label>
+                                    <select id="counterProduct" name="idSanPham">
+                                        <option value="">Tất cả sản phẩm</option>
+                                        <option th:each="saleProduct : ${saleProducts}"
+                                                th:value="${saleProduct.id}"
+                                                th:selected="${idSanPham == saleProduct.id}"
+                                                th:text="${saleProduct.tenSanPham}">Giày sneaker</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="counterStyle">Kiểu dáng</label>
+                                    <select id="counterStyle" name="idKieuDang">
+                                        <option value="">Tất cả kiểu dáng</option>
+                                        <option th:each="saleStyle : ${saleStyles}"
+                                                th:value="${saleStyle.id}"
+                                                th:selected="${idKieuDang == saleStyle.id}"
+                                                th:text="${saleStyle.tenKieuDang}">Cổ thấp</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="counterColor">Màu sắc</label>
+                                    <select id="counterColor" name="idMauSac">
+                                        <option value="">Tất cả màu sắc</option>
+                                        <option th:each="saleColor : ${saleColors}"
+                                                th:value="${saleColor.id}"
+                                                th:selected="${idMauSac == saleColor.id}"
+                                                th:text="${saleColor.tenMau}">Trắng</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="counterSize">Size</label>
+                                    <select id="counterSize" name="idKichThuoc">
+                                        <option value="">Tất cả size</option>
+                                        <option th:each="saleSize : ${saleSizes}"
+                                                th:value="${saleSize.id}"
+                                                th:selected="${idKichThuoc == saleSize.id}"
+                                                th:text="${saleSize.tenKichThuoc}">40</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button class="btn btn-gold" type="submit">Tìm</button>
+                            <a class="btn btn-secondary"
+                               th:href="${hoaDon != null ? '/nhan-vien/ban-hang-tai-quay?hoaDonId=' + hoaDon.id : '/nhan-vien/ban-hang-tai-quay'}">
+                                Làm mới
+                            </a>
+                        </form>
+
+                        <div class="alert error" th:if="${hoaDon == null}">
+                            Vui lòng tạo hóa đơn trước khi thêm sản phẩm.
+                        </div>
+                        <div class="alert error" th:if="${hoaDon != null && !activeInvoice}">
+                            Hóa đơn đã kết thúc hoặc đã hủy nên không thể thêm sản phẩm.
+                        </div>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>Size</th>
+                                    <th>Màu</th>
+                                    <th>Kiểu dáng</th>
+                                    <th>Giá bán</th>
+                                    <th>Tồn</th>
+                                    <th class="action-col" th:if="${activeInvoice}">Thêm</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(products)}">
+                                    <td th:colspan="${activeInvoice ? 7 : 6}" class="empty-state">Không tìm thấy sản phẩm phù hợp.</td>
+                                </tr>
+                                <tr th:each="product : ${products}">
+                                    <td th:text="${product.sanPham != null ? product.sanPham.tenSanPham : 'Sản phẩm'}">Giày sneaker</td>
+                                    <td th:text="${product.kichThuoc != null ? product.kichThuoc.tenKichThuoc : 'N/A'}">40</td>
+                                    <td th:text="${product.mauSac != null ? product.mauSac.tenMau : 'N/A'}">Trắng</td>
+                                    <td th:text="${product.kieuDang != null ? product.kieuDang.tenKieuDang : 'N/A'}">Cổ thấp</td>
+                                    <td>
+                                        <span class="counter-original-price"
+                                              th:if="${productDiscountedPrices[product.id] != null}"
+                                              th:text="${#numbers.formatDecimal(product.giaBan, 0, 'COMMA', 0, 'POINT') + ' đ'}">2,500,000 đ</span>
+                                        <strong class="counter-sale-price"
+                                                th:if="${productDiscountedPrices[product.id] != null}"
+                                                th:text="${#numbers.formatDecimal(productDiscountedPrices[product.id], 0, 'COMMA', 0, 'POINT') + ' đ'}">2,250,000 đ</strong>
+                                        <span class="counter-discount-badge"
+                                              th:if="${productDiscountBadges[product.id] != null}"
+                                              th:text="${productDiscountBadges[product.id]}">-10%</span>
+                                        <small class="counter-sale-note" th:if="${productDiscountedPrices[product.id] != null}">
+                                            Đã áp dụng khuyến mãi sản phẩm
+                                        </small>
+                                        <span th:unless="${productDiscountedPrices[product.id] != null}"
+                                              th:text="${product.giaBan != null ? #numbers.formatDecimal(product.giaBan, 0, 'COMMA', 0, 'POINT') + ' đ' : 'Chưa có'}">
+                                            2,500,000 đ
+                                        </span>
+                                    </td>
+                                    <td th:text="${product.soLuong != null ? product.soLuong : 0}">10</td>
+                                    <td th:if="${activeInvoice}">
+                                        <form class="inline-purchase-form"
+                                              th:action="@{/nhan-vien/ban-hang-tai-quay/{id}/them-san-pham(id=${hoaDon.id})}"
+                                              method="post">
+                                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                            <input type="hidden" name="idSanPhamChiTiet" th:value="${product.id}">
+                                            <input name="soLuong" type="number" min="1" step="1" value="1"
+                                                   th:max="${product.soLuong != null ? product.soLuong : 0}">
+                                            <button class="btn btn-sm btn-gold" type="submit">Thêm</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="pagination" th:if="${productTotalPages > 1}">
+                            <a class="btn btn-secondary" th:if="${productPage > 0}"
+                               th:href="@{/nhan-vien/ban-hang-tai-quay(hoaDonId=${hoaDon != null ? hoaDon.id : null},idSanPham=${idSanPham},idKieuDang=${idKieuDang},idMauSac=${idMauSac},idKichThuoc=${idKichThuoc},productPage=${productPage - 1},showProducts=true)}">
+                                <i class="bi bi-chevron-left"></i> Trang trước
+                            </a>
+                            <span class="muted" th:text="${'Trang ' + (productPage + 1) + ' / ' + productTotalPages + ' · ' + productTotalElements + ' biến thể'}">Trang 1 / 5 · 50 biến thể</span>
+                            <a class="btn btn-secondary" th:if="${productPage + 1 < productTotalPages}"
+                               th:href="@{/nhan-vien/ban-hang-tai-quay(hoaDonId=${hoaDon != null ? hoaDon.id : null},idSanPham=${idSanPham},idKieuDang=${idKieuDang},idMauSac=${idMauSac},idKichThuoc=${idKichThuoc},productPage=${productPage + 1},showProducts=true)}">
+                                Trang sau <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pos-invoice-details">
+                    <div class="card" style="margin-bottom: 20px;">
+                        <div class="pos-card-heading">
+                            <p class="section-title"><i class="bi bi-bag-check"></i> Sản phẩm trong hóa đơn</p>
+                            <a th:if="${activeInvoice}" id="counterAddProductToggle" class="btn btn-gold btn-sm"
+                                    th:href="@{/nhan-vien/ban-hang-tai-quay(hoaDonId=${hoaDon.id},showProducts=true)}"
+                                    aria-controls="counterProductPanel" aria-expanded="false">
+                                <i class="bi bi-plus-lg"></i> Thêm sản phẩm
+                            </a>
+                        </div>
+
+                        <div class="table-wrap">
+                            <table>
+                                <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>SL</th>
+                                    <th>Thành tiền</th>
+                                    <th class="action-col" th:if="${activeInvoice}">Thao tác</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(items)}">
+                                    <td th:colspan="${activeInvoice ? 4 : 3}" class="empty-state">Hóa đơn chưa có sản phẩm nào.</td>
+                                </tr>
+                                <tr th:each="item : ${items}">
+                                    <td>
+                                        <span th:text="${item.sanPhamChiTiet != null && item.sanPhamChiTiet.sanPham != null ? item.sanPhamChiTiet.sanPham.tenSanPham : 'Sản phẩm'}">Giày sneaker</span>
+                                        <br>
+                                        <small class="muted">
+                                            <span th:text="${item.sanPhamChiTiet != null && item.sanPhamChiTiet.kichThuoc != null ? item.sanPhamChiTiet.kichThuoc.tenKichThuoc : 'N/A'}">40</span>
+                                            ·
+                                            <span th:text="${item.sanPhamChiTiet != null && item.sanPhamChiTiet.mauSac != null ? item.sanPhamChiTiet.mauSac.tenMau : 'N/A'}">Trắng</span>
+                                            ·
+                                            <span th:text="${item.sanPhamChiTiet != null && item.sanPhamChiTiet.kieuDang != null ? item.sanPhamChiTiet.kieuDang.tenKieuDang : 'N/A'}">Cổ thấp</span>
+                                        </small>
+                                    </td>
+                                    <td th:text="${item.soLuong}">1</td>
+                                    <td th:text="${#numbers.formatDecimal(item.thanhTien, 0, 'COMMA', 0, 'POINT') + ' đ'}">2,500,000 đ</td>
+                                    <td th:if="${activeInvoice}">
+                                        <div class="row-actions">
+                                            <form class="quantity-form"
+                                                  th:action="@{/nhan-vien/ban-hang-tai-quay/{idHoaDon}/chi-tiet/{idChiTiet}/cap-nhat(idHoaDon=${hoaDon.id}, idChiTiet=${item.id})}"
+                                                  method="post">
+                                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                                <input name="soLuong" type="number" min="1" step="1" th:value="${item.soLuong}"
+                                                       th:max="${item.sanPhamChiTiet != null && item.sanPhamChiTiet.soLuong != null ? item.sanPhamChiTiet.soLuong : 0}">
+                                                <button class="btn btn-sm btn-secondary" type="submit">Cập nhật</button>
+                                            </form>
+                                            <form th:action="@{/nhan-vien/ban-hang-tai-quay/{idHoaDon}/chi-tiet/{idChiTiet}/xoa(idHoaDon=${hoaDon.id}, idChiTiet=${item.id})}"
+                                                  method="post">
+                                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                                <button class="btn btn-sm btn-danger" type="submit">Xóa</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="cart-summary" th:if="${hoaDon != null && activeInvoice}">
+                        <p class="section-title"><i class="bi bi-receipt-cutoff"></i> Thanh toán</p>
+                        <div class="summary-row">
+                            <span>Tạm tính</span>
+                            <strong th:text="${#numbers.formatDecimal(subtotal, 0, 'COMMA', 0, 'POINT') + ' đ'}">0 đ</strong>
+                        </div>
+                        <div class="summary-row">
+                            <span>Giảm giá</span>
+                            <strong th:text="${#numbers.formatDecimal(discountAmount, 0, 'COMMA', 0, 'POINT') + ' đ'}">0 đ</strong>
+                        </div>
+                        <div class="summary-row">
+                            <span>Thanh toán</span>
+                            <strong id="counterEstimatedTotal" class="summary-total"
+                                    th:text="${hoaDon.tongTien != null ? #numbers.formatDecimal(hoaDon.tongTien, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</strong>
+                        </div>
+
+                        <div th:if="${activeInvoice}">
+                            <form th:action="@{/nhan-vien/ban-hang-tai-quay/{id}/thanh-toan(id=${hoaDon.id})}" method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <label for="counterPaymentMethod">Phương thức thanh toán</label>
+                                <select id="counterPaymentMethod" name="phuongThucThanhToan" required>
+                                    <option th:each="method : ${paymentMethods.entrySet()}"
+                                            th:value="${method.key}"
+                                            th:text="${method.value}">
+                                        Trả bằng tiền mặt
+                                    </option>
+                                </select>
+                                <div id="counterQrPaymentBox" class="pos-qr-box" style="display: none;">
+                                    <strong>QR MB Bank</strong> - STK: <strong>0344526861</strong>
+                                    <img th:src="@{/images/payment/mbbank-0344526861-vietqr.png}"
+                                         alt="QR MB Bank 0344526861">
+                                </div>
+                                <p class="help-text">Tại quầy: sau khi xác nhận, hóa đơn được đánh dấu đã thanh toán.</p>
+                                <button class="btn btn-gold btn-block" type="submit" th:disabled="${#lists.isEmpty(items)}">Thanh toán và hoàn tất</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script>
+    const counterAddProductToggle = document.getElementById('counterAddProductToggle');
+    const counterProductPanel = document.getElementById('counterProductPanel');
+    const counterCloseProductModal = document.getElementById('counterCloseProductModal');
+    const counterFilterToggle = document.getElementById('counterFilterToggle');
+    const counterProductFilterForm = document.getElementById('counterProductFilterForm');
+
+    function setCounterFilterVisibility(isVisible) {
+        if (!counterFilterToggle || !counterProductFilterForm) return;
+        counterProductFilterForm.hidden = !isVisible;
+        counterFilterToggle.setAttribute('aria-expanded', String(isVisible));
+        counterFilterToggle.innerHTML = isVisible
+            ? '<i class="bi bi-funnel-fill"></i> Ẩn bộ lọc'
+            : '<i class="bi bi-funnel"></i> Lọc sản phẩm';
+    }
+
+    function setCounterProductModalVisibility(isVisible) {
+        if (!counterProductPanel) return;
+        counterProductPanel.hidden = !isVisible;
+        document.body.classList.toggle('counter-product-modal-open', isVisible);
+        if (counterAddProductToggle) {
+            counterAddProductToggle.setAttribute('aria-expanded', String(isVisible));
+            counterAddProductToggle.innerHTML = isVisible
+                ? '<i class="bi bi-x-lg"></i> Đóng danh sách'
+                : '<i class="bi bi-plus-lg"></i> Thêm sản phẩm';
+        }
+        if (isVisible) {
+            setCounterFilterVisibility(true);
+        }
+    }
+
+    if (counterAddProductToggle && counterProductPanel) {
+        counterAddProductToggle.addEventListener('click', () => {
+            setCounterProductModalVisibility(counterProductPanel.hidden);
+        });
+    }
+
+    if (counterCloseProductModal) {
+        counterCloseProductModal.addEventListener('click', () => setCounterProductModalVisibility(false));
+    }
+    if (counterProductPanel) {
+        counterProductPanel.addEventListener('click', event => {
+            if (event.target === counterProductPanel) setCounterProductModalVisibility(false);
+        });
+    }
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && counterProductPanel && !counterProductPanel.hidden) {
+            setCounterProductModalVisibility(false);
+        }
+    });
+
+    if (counterFilterToggle && counterProductFilterForm) {
+        counterFilterToggle.addEventListener('click', () => {
+            setCounterFilterVisibility(counterProductFilterForm.hidden);
+        });
+    }
+
+    const posParams = new URLSearchParams(window.location.search);
+    if (posParams.get('menu') === 'true') {
+        if ('scrollRestoration' in window.history) {
+            window.history.scrollRestoration = 'manual';
+        }
+        window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+        posParams.delete('menu');
+        const cleanQuery = posParams.toString();
+        window.history.replaceState(
+            null,
+            '',
+            window.location.pathname + (cleanQuery ? '?' + cleanQuery : '') + window.location.hash);
+    }
+
+    const counterPaymentMethod = document.getElementById('counterPaymentMethod');
+    const counterQrPaymentBox = document.getElementById('counterQrPaymentBox');
+
+    function syncCounterQrPaymentBox() {
+        if (!counterPaymentMethod || !counterQrPaymentBox) {
+            return;
+        }
+        counterQrPaymentBox.style.display = counterPaymentMethod.value === 'QR_CODE' ? 'block' : 'none';
+    }
+
+    if (counterPaymentMethod) {
+        counterPaymentMethod.addEventListener('change', syncCounterQrPaymentBox);
+        syncCounterQrPaymentBox();
+    }
+
+    document.querySelectorAll('input[name="soLuong"][max]').forEach(input => {
+        const validateQuantity = () => {
+            const quantity = input.valueAsNumber;
+            const maxQuantity = Number(input.max);
+            if (Number.isFinite(quantity) && Number.isFinite(maxQuantity) && quantity > maxQuantity) {
+                input.setCustomValidity(`Số lượng không được vượt quá tồn kho hiện có (${maxQuantity} sản phẩm).`);
+                return;
+            }
+            if (Number.isFinite(quantity) && quantity < 1) {
+                input.setCustomValidity('Số lượng phải lớn hơn hoặc bằng 1.');
+                return;
+            }
+            input.setCustomValidity('');
+        };
+
+        input.addEventListener('input', validateQuantity);
+        input.addEventListener('change', validateQuantity);
+        input.addEventListener('invalid', validateQuantity);
+    });
+
+    document.querySelectorAll('form[data-create-counter-invoice]').forEach(form => {
+        form.addEventListener('submit', () => {
+            const submitButton = form.querySelector('button[type="submit"]');
+            if (!submitButton) return;
+            submitButton.disabled = true;
+            submitButton.innerHTML = '<i class="bi bi-hourglass-split"></i> Đang tạo hóa đơn...';
+        });
+    });
+</script>
+    <script th:src="@{/js/portal-tab-session.js}"></script>
+<script th:src="@{/js/gg-spa.js}"></script>
+<script th:if="${autoPrintReceipt}">
+    window.addEventListener('load', () => {
+        let returnedToCounterSale = false;
+        const returnToCounterSale = () => {
+            if (returnedToCounterSale) return;
+            returnedToCounterSale = true;
+            window.location.replace('/nhan-vien/ban-hang-tai-quay');
+        };
+        window.addEventListener('afterprint', () => window.setTimeout(returnToCounterSale, 150), {once: true});
+        window.setTimeout(() => window.print(), 250);
+    }, {once: true});
+</script>
+</body>
+</html>
+

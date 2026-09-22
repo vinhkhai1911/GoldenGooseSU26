@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đăng ký hoàn tiền thành công | Gold Goose</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}"><link rel="stylesheet" th:href="@{/css/shop.css}">
+    <style>.refund-success { max-width: 480px; margin: 90px auto; text-align:center; padding:42px 32px; }.success-icon { font-size:68px; color:#238636; }</style>
+</head>
+<body><main class="shop-shell"><section class="card refund-success">
+    <div class="success-icon">✓</div><h1>Đăng ký hoàn tiền thành công!</h1>
+    <p>Thông tin tài khoản <strong th:text="${item.nganHangHoan}">ngân hàng</strong> đã được lưu cho yêu cầu <strong th:text="${item.maYeuCau}">TH123</strong>.</p>
+    <a class="btn btn-gold btn-block" th:href="@{/khach-hang/tra-hang/{id}(id=${item.id},clientKey=${clientKey})}">Tiếp tục</a>
+</section></main><script th:src="@{/js/gg-spa.js}"></script></body></html>

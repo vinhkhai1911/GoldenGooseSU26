@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(Get-Process -Name java -ErrorAction SilentlyContinue)",
+      "PowerShell(Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue)",
+      "PowerShell($src = 'backend\\\\uploads\\\\san-pham\\\\6ebc70f3-0d9f-4bad-8620-03d6762c4638.png'; $dst = 'uploads\\\\san-pham\\\\6ebc70f3-0d9f-4bad-8620-03d6762c4638.png'; Copy-Item $src $dst; $h1 = \\(Get-FileHash $src -Algorithm SHA256\\).Hash; $h2 = \\(Get-FileHash $dst -Algorithm SHA256\\).Hash; Write-Output \"SRC: $h1\"; Write-Output \"DST: $h2\"; if \\($h1 -eq $h2\\) { Write-Output 'HASH KHOP - copy thanh cong' } else { Write-Output 'HASH LECH - LOI' }; Get-ChildItem 'uploads\\\\san-pham' | Select-Object Name, Length)"
+    ]
+  }
+}

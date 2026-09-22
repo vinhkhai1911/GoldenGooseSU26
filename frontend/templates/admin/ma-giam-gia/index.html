@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mã giảm giá | Gold Goose</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <style>
+        .discount-filter-card, .discount-list-card {
+            background: #fff;
+            border: 1px solid #e3d9f3;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(50, 35, 100, .07);
+        }
+        .discount-filter-card { padding: 22px; margin-bottom: 18px; }
+        .discount-list-card { padding: 20px; }
+        .discount-filter-grid {
+            display: grid;
+            grid-template-columns: minmax(220px, 1.5fr) minmax(170px, 1fr) minmax(170px, 1fr) minmax(160px, .9fr);
+            gap: 14px;
+            align-items: end;
+        }
+        .discount-filter-grid .filter-actions { display: flex; gap: 9px; }
+        .discount-list-head { display: flex; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 16px; }
+        .discount-list-head h2 { margin: 0; font-size: 18px; }
+        .public-badge { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: #e7f7ed; color: #137742; font-size: 12px; font-weight: 700; }
+        .public-badge.personal-badge { background:#eef0ff; color:#4b43a5; }
+        .discount-table {
+            width: 100%;
+            table-layout: fixed;
+            font-size: 13px;
+        }
+        .discount-table thead th {
+            padding: 10px 7px;
+            white-space: normal;
+            line-height: 1.25;
+        }
+        .discount-table tbody td {
+            padding: 10px 7px;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+        }
+        .discount-table th:nth-child(1) { width: 5%; }
+        .discount-table th:nth-child(2) { width: 10%; }
+        .discount-table th:nth-child(3) { width: 11%; }
+        .discount-table th:nth-child(4) { width: 12%; }
+        .discount-table th:nth-child(5) { width: 10%; }
+        .discount-table th:nth-child(6) { width: 14%; }
+        .discount-table th:nth-child(7) { width: 14%; }
+        .discount-table th:nth-child(8) { width: 11%; }
+        .discount-table th:nth-child(9) { width: 8%; }
+        .discount-table .status-pill {
+            justify-content: center;
+            width: 100%;
+            padding: 4px 6px;
+            font-size: 11px;
+        }
+        .discount-table .action-col { white-space: normal; }
+        .discount-table .row-actions {
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 4px;
+        }
+        .discount-table .row-actions .btn {
+            width: min(100%, 104px);
+            padding: 5px 6px;
+            font-size: 12px;
+        }
+        @media (max-width: 1050px) { .discount-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    </style>
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <a class="brand-mark" th:href="@{/mua-hang/san-pham}"><img th:src="@{/images/logo-golden-goose.png}" alt="Gold Goose"></a>
+        <p class="nav-group-label">Tổng quan</p>
+        <a th:href="@{/admin}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+        <a th:href="@{/admin/thong-ke}"><i class="bi bi-bar-chart-line"></i><span>Thống kê</span></a>
+        <p class="nav-group-label" th:if="${canManageEmployees}">Quản trị hệ thống</p>
+        <a th:if="${canManageEmployees}" th:href="@{/admin/nhan-vien}"><i class="bi bi-person-badge"></i><span>Quản lý nhân viên</span></a>
+        <p class="nav-group-label">Hãng &amp; sản phẩm</p>
+        <a th:href="@{/admin/danh-muc}"><i class="bi bi-tags"></i><span>Hãng</span></a>
+        <a th:href="@{/admin/san-pham}"><i class="bi bi-box-seam"></i><span>Sản phẩm</span></a>
+        <a th:href="@{/admin/san-pham-chi-tiet}"><i class="bi bi-grid-3x3-gap"></i><span>Biến thể sản phẩm</span></a>
+        <a th:href="@{/admin/quan-ly-kho}"><i class="bi bi-boxes"></i><span>Nhập hàng</span></a>
+        <a th:href="@{/admin/quan-ly-kho/hang-loi}"><i class="bi bi-exclamation-triangle"></i><span>Xử lý hàng lỗi</span></a>
+        <a th:href="@{/admin/kich-thuoc}"><i class="bi bi-rulers"></i><span>Size</span></a>
+        <a th:href="@{/admin/mau-sac}"><i class="bi bi-palette"></i><span>Màu sắc</span></a>
+        <a th:href="@{/admin/chat-lieu}"><i class="bi bi-layers"></i><span>Chất liệu</span></a>
+        <a th:href="@{/admin/kieu-dang}"><i class="bi bi-bounding-box"></i><span>Kiểu dáng</span></a>
+        <p class="nav-group-label">Kinh doanh</p>
+        <a th:href="@{/nhan-vien/ban-hang-tai-quay(menu=true)}"><i class="bi bi-shop"></i><span>Bán hàng tại quầy</span></a>
+        <a th:href="@{/admin/khach-hang}"><i class="bi bi-people"></i><span>Khách hàng</span></a>
+        <a th:href="@{/admin/nap-tien}"><i class="bi bi-wallet2"></i><span>Yêu cầu nạp tiền</span></a>
+        <a th:href="@{/admin/tra-hang}"><i class="bi bi-arrow-counterclockwise"></i><span>Yêu cầu trả hàng</span></a>
+        <a th:href="@{/admin/hoa-don}"><i class="bi bi-receipt"></i><span>Hóa đơn</span></a>
+        <a class="active" th:href="@{/admin/ma-giam-gia}"><i class="bi bi-percent"></i><span>Mã giảm giá</span></a>
+        <a th:href="@{/admin/dot-giam-gia}"><i class="bi bi-calendar2-week"></i><span>Đợt giảm giá</span></a>
+        <a th:href="@{/admin/chat}"><i class="bi bi-chat-dots"></i><span>Chat khách hàng</span></a>
+    </aside>
+
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <div>
+                <p class="breadcrumb">Admin</p>
+                <h1>Quản lý mã giảm giá</h1>
+            </div>
+            <div class="admin-user">
+                <a class="btn btn-gold btn-sm" th:href="@{/admin/ma-giam-gia/them}"><i class="bi bi-plus-lg"></i> Thêm mã giảm giá</a>
+                <form th:action="@{/logout}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <input type="hidden" name="portal" value="management">
+                    <button class="btn btn-ghost" type="submit" title="Đăng xuất"><i class="bi bi-box-arrow-right"></i></button>
+                </form>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <div class="alert success" th:if="${success}" th:text="${success}"></div>
+            <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+            <form class="discount-filter-card" th:action="@{/admin/ma-giam-gia}" method="get">
+                <h2 style="margin:0 0 16px; font-size:18px;"><i class="bi bi-funnel"></i> Bộ lọc</h2>
+                <div class="discount-filter-grid">
+                    <div>
+                        <label for="keyword">Tìm kiếm</label>
+                        <input id="keyword" name="keyword" type="search" placeholder="Mã giảm giá"
+                               th:value="${keyword}">
+                    </div>
+                    <div>
+                        <label for="ngayBatDau">Ngày bắt đầu</label>
+                        <input id="ngayBatDau" name="ngayBatDau" type="date" th:value="${ngayBatDau}">
+                    </div>
+                    <div>
+                        <label for="ngayKetThuc">Ngày kết thúc</label>
+                        <input id="ngayKetThuc" name="ngayKetThuc" type="date" th:value="${ngayKetThuc}">
+                    </div>
+                    <div>
+                        <label for="trangThai">Trạng thái</label>
+                        <select id="trangThai" name="trangThai">
+                            <option value="">Tất cả trạng thái</option>
+                            <option value="DANG_HOAT_DONG" th:selected="${trangThai == 'DANG_HOAT_DONG'}">Đang hoạt động</option>
+                            <option value="CHUA_BAT_DAU" th:selected="${trangThai == 'CHUA_BAT_DAU'}">Chưa bắt đầu</option>
+                            <option value="KET_THUC" th:selected="${trangThai == 'KET_THUC'}">Đã kết thúc</option>
+                            <option value="NGUNG_HOAT_DONG" th:selected="${trangThai == 'NGUNG_HOAT_DONG'}">Ngừng hoạt động</option>
+                        </select>
+                    </div>
+                    <div class="filter-actions">
+                        <button class="btn btn-gold" type="submit"><i class="bi bi-search"></i> Tìm</button>
+                        <a class="btn btn-secondary" th:href="@{/admin/ma-giam-gia}">Làm mới</a>
+                    </div>
+                </div>
+            </form>
+
+            <div class="discount-list-card">
+                <div class="discount-list-head">
+                    <h2>Danh sách phiếu giảm giá</h2>
+                    <a class="btn btn-gold btn-sm" th:href="@{/admin/ma-giam-gia/them}"><i class="bi bi-plus-lg"></i> Thêm mã giảm giá mới</a>
+                </div>
+            <div class="table-wrap">
+                <table class="discount-table">
+                    <thead>
+                    <tr>
+                        <th>STT</th>
+                        <th>Mã</th>
+                        <th>Loại</th>
+                        <th>Giá trị giảm</th>
+                        <th>Số lượng</th>
+                        <th>Bắt đầu</th>
+                        <th>Kết thúc</th>
+                        <th>Trạng thái</th>
+                        <th class="action-col">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(maGiamGias)}">
+                        <td colspan="9" class="empty-state">Chưa có mã giảm giá nào phù hợp.</td>
+                    </tr>
+                    <tr th:each="m, state : ${maGiamGias}">
+                        <td th:text="${state.count}">1</td>
+                        <td class="code-cell" th:text="${m.maCode}">WELCOME10</td>
+                        <td><span class="public-badge" th:classappend="${m.maCaNhan ? ' personal-badge' : ''}"><i th:class="${m.maCaNhan ? 'bi bi-person-fill' : 'bi bi-globe2'}"></i> <span th:text="${m.loaiMaHienThi}">Công khai</span></span></td>
+                        <td th:text="${m.moTaGiamGia}">10%</td>
+                        <td>
+                            <strong th:text="${m.soLuongConLai}">50</strong> / <span th:text="${m.soLuong}">100</span>
+                        </td>
+                        <td th:text="${m.ngayBatDau != null ? #temporals.format(m.ngayBatDau, 'dd/MM/yyyy HH:mm') : '—'}">01/01/2026</td>
+                        <td th:text="${m.ngayKetThuc != null ? #temporals.format(m.ngayKetThuc, 'dd/MM/yyyy HH:mm') : '—'}">31/12/2026</td>
+                        <td>
+                            <span th:class="${m.dangHoatDong and !m.hetHan and !m.hetLuot and !m.chuaBatDau} ? 'status-pill active' : 'status-pill inactive'"
+                                  th:text="${m.trangThaiHienThi}">Đang hoạt động</span>
+                        </td>
+                        <td class="action-col">
+                            <div class="row-actions">
+                                <a class="btn btn-sm btn-secondary"
+                                   th:href="@{/admin/ma-giam-gia/{id}/sua(id=${m.id})}">Sửa</a>
+                                <form th:action="@{/admin/ma-giam-gia/{id}/xoa(id=${m.id})}" method="post">
+                                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                    <button class="btn btn-sm btn-danger" type="submit">Xóa</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            </div>
+        </div>
+    </div>
+</div>
+    <script th:src="@{/js/portal-tab-session.js}"></script>
+<script th:src="@{/js/gg-spa.js}"></script>
+</body>
+</html>
+

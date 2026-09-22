@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Sản phẩm hoàn trả | Gold Goose</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-shell">
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <div><p class="breadcrumb">Trả hàng</p><h1>Sản phẩm hoàn trả</h1></div>
+            <a class="btn btn-secondary" th:href="${basePath}">Yêu cầu trả hàng</a>
+        </header>
+        <div class="admin-content">
+            <div class="card">
+                <p class="help-text">Các sản phẩm lỗi được tách riêng tại đây và không được cộng lại vào tồn kho.</p>
+                <div class="table-wrap"><table>
+                    <thead><tr><th>Sản phẩm</th><th>Size</th><th>Màu</th><th>Số lượng</th><th>Lý do</th><th>Ngày nhận</th></tr></thead>
+                    <tbody>
+                    <tr th:if="${#lists.isEmpty(items)}"><td colspan="6" class="empty-state">Chưa có sản phẩm hoàn trả.</td></tr>
+                    <tr th:each="item : ${items}">
+                        <td th:text="${item.sanPhamChiTiet.sanPham.tenSanPham}">Giày</td>
+                        <td th:text="${item.sanPhamChiTiet.kichThuoc.tenKichThuoc}">40</td>
+                        <td th:text="${item.sanPhamChiTiet.mauSac.tenMau}">Trắng</td>
+                        <td th:text="${item.soLuong}">1</td>
+                        <td th:text="${item.lyDo}">Sản phẩm lỗi</td>
+                        <td th:text="${#temporals.format(item.ngayTao, 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                    </tr>
+                    </tbody>
+                </table></div>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/gg-spa.js}"></script>
+</body>
+</html>

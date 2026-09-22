@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xử lý hàng lỗi | Gold Goose</title>
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        .defective-actions { display: grid; gap: 8px; min-width: 230px; }
+        .defective-actions form { display: flex; gap: 6px; align-items: center; margin: 0; }
+        .variant-picker-trigger { min-width: 0; flex: 1; display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 10px; border:1px solid #cfc9ea; border-radius:8px; background:#fff; color:var(--gg-ink); text-align:left; cursor:pointer; }
+        .variant-picker-trigger:hover { border-color:#9543a7; }
+        .variant-picker-trigger .variant-picker-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+        .variant-picker-dialog { width:min(720px, calc(100vw - 32px)); max-height:calc(100vh - 48px); padding:0; border:0; border-radius:16px; box-shadow:0 24px 70px rgba(24, 16, 62, .28); }
+        .variant-picker-dialog::backdrop { background:rgba(18, 14, 45, .42); }
+        .variant-picker-header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 20px; border-bottom:1px solid #e4dff2; }
+        .variant-picker-header h3 { margin:0; font-size:19px; }
+        .variant-picker-close { border:0; background:transparent; color:var(--gg-muted); font-size:22px; cursor:pointer; }
+        .variant-picker-body { padding:18px 20px 20px; }
+        .variant-picker-search { width:100%; margin-bottom:12px; }
+        .variant-picker-filters { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:10px; margin-bottom:14px; }
+        .variant-picker-filters select { min-width:0; padding:8px; }
+        .variant-picker-options { max-height:360px; overflow:auto; display:grid; gap:8px; }
+        .variant-picker-option { width:100%; padding:10px 12px; border:1px solid #e1ddef; border-radius:9px; background:#fff; color:var(--gg-ink); text-align:left; cursor:pointer; }
+        .variant-picker-option:hover { border-color:#9543a7; background:#faf6fc; }
+        .variant-picker-empty { margin:4px 0; color:var(--gg-muted); text-align:center; }
+        @media (max-width:640px) { .variant-picker-filters { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+    </style>
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <a class="brand-mark" th:href="@{/mua-hang/san-pham}"><img th:src="@{/images/logo-golden-goose.png}" alt="Gold Goose"></a>
+        <p class="nav-group-label">Tổng quan</p>
+        <a th:href="@{/admin}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+        <a th:href="@{/admin/thong-ke}"><i class="bi bi-bar-chart-line"></i><span>Thống kê</span></a>
+        <p class="nav-group-label" th:if="${canManageEmployees}">Quản trị hệ thống</p>
+        <a th:if="${canManageEmployees}" th:href="@{/admin/nhan-vien}"><i class="bi bi-person-badge"></i><span>Quản lý nhân viên</span></a>
+        <p class="nav-group-label">Hãng &amp; sản phẩm</p>
+        <a th:href="@{/admin/danh-muc}"><i class="bi bi-tags"></i><span>Hãng</span></a>
+        <a th:href="@{/admin/san-pham}"><i class="bi bi-box-seam"></i><span>Sản phẩm</span></a>
+        <a th:href="@{/admin/san-pham-chi-tiet}"><i class="bi bi-grid-3x3-gap"></i><span>Biến thể sản phẩm</span></a>
+        <a th:href="@{/admin/quan-ly-kho}"><i class="bi bi-boxes"></i><span>Nhập hàng</span></a>
+        <a class="active" th:href="@{/admin/quan-ly-kho/hang-loi}"><i class="bi bi-exclamation-triangle"></i><span>Xử lý hàng lỗi</span></a>
+        <a th:href="@{/admin/kich-thuoc}"><i class="bi bi-rulers"></i><span>Size</span></a>
+        <a th:href="@{/admin/mau-sac}"><i class="bi bi-palette"></i><span>Màu sắc</span></a>
+        <a th:href="@{/admin/chat-lieu}"><i class="bi bi-layers"></i><span>Chất liệu</span></a>
+        <a th:href="@{/admin/kieu-dang}"><i class="bi bi-bounding-box"></i><span>Kiểu dáng</span></a>
+        <p class="nav-group-label">Kinh doanh</p>
+        <a th:href="@{/nhan-vien/ban-hang-tai-quay(menu=true)}"><i class="bi bi-shop"></i><span>Bán hàng tại quầy</span></a>
+        <a th:href="@{/admin/khach-hang}"><i class="bi bi-people"></i><span>Khách hàng</span></a>
+        <a th:href="@{/admin/nap-tien}"><i class="bi bi-wallet2"></i><span>Yêu cầu nạp tiền</span></a>
+        <a th:href="@{/admin/tra-hang}"><i class="bi bi-arrow-counterclockwise"></i><span>Yêu cầu trả hàng</span></a>
+        <a th:href="@{/admin/hoa-don}"><i class="bi bi-receipt"></i><span>Hóa đơn</span></a>
+        <a th:href="@{/admin/ma-giam-gia}"><i class="bi bi-percent"></i><span>Mã giảm giá</span></a>
+        <a th:href="@{/admin/dot-giam-gia}"><i class="bi bi-calendar2-week"></i><span>Đợt giảm giá</span></a>
+        <a th:href="@{/admin/chat}"><i class="bi bi-chat-dots"></i><span>Chat khách hàng</span></a>
+    </aside>
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <div><p class="breadcrumb">QUẢN LÝ KHO</p><h1>Xử lý hàng lỗi</h1></div>
+            <a class="btn btn-secondary" th:href="@{/admin/quan-ly-kho}"><i class="bi bi-arrow-left"></i> Kho bán được</a>
+        </header>
+        <div class="admin-content">
+            <div class="alert success" th:if="${success}" th:text="${success}"></div>
+            <div class="alert error" th:if="${error}" th:text="${error}"></div>
+            <section class="dashboard-section">
+                <div class="section-heading">
+                    <div><p class="breadcrumb">Hàng hoàn trả bị lỗi</p><h2>Sản phẩm chờ xử lý</h2></div>
+                    <p class="muted">Hàng trong kho này không được cộng vào tồn kho bán được.</p>
+                </div>
+                <div class="stats-grid" style="margin-bottom:24px;">
+                    <article class="stat-card"><span>Tổng số lượng hàng lỗi</span><strong th:text="${totalQuantity}">0</strong></article>
+                    <article class="stat-card"><span>Số biến thể đang xử lý</span><strong th:text="${totalVariants}">0</strong></article>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead><tr><th>Ngày nhận</th><th>Sản phẩm</th><th>Size</th><th>Màu sắc</th><th>Kiểu dáng</th><th>Số lượng</th><th>Lý do</th><th>Mã yêu cầu</th><th>Thao tác</th></tr></thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(items)}"><td colspan="9" class="muted">Chưa có hàng lỗi cần xử lý.</td></tr>
+                        <tr th:each="item : ${items}">
+                            <td th:text="${#temporals.format(item.ngayTao, 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                            <td th:text="${item.sanPhamChiTiet.sanPham.tenSanPham}">Giày</td>
+                            <td th:text="${item.sanPhamChiTiet.kichThuoc.tenKichThuoc}">40</td>
+                            <td th:text="${item.sanPhamChiTiet.mauSac.tenMau}">Đen</td>
+                            <td th:text="${item.sanPhamChiTiet.kieuDang != null ? item.sanPhamChiTiet.kieuDang.tenKieuDang : 'Chưa chọn'}">Cổ thấp</td>
+                            <td th:text="${item.soLuong}">1</td>
+                            <td th:text="${item.lyDo}">Sản phẩm bị lỗi</td>
+                            <td th:text="${item.chiTietTraHang.yeuCauTraHang.maYeuCau}">TH001</td>
+                            <td>
+                                <div class="defective-actions">
+                                    <form th:action="@{/admin/quan-ly-kho/hang-loi/{id}/hoan-kho(id=${item.id})}" method="post">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                        <input type="hidden" name="page" th:value="${defectivePage.number}">
+                                        <button class="btn btn-success btn-sm" type="submit"><i class="bi bi-box-arrow-in-down"></i> Hoàn về kho</button>
+                                    </form>
+                                    <form th:action="@{/admin/quan-ly-kho/hang-loi/{id}/doi-bien-the(id=${item.id})}" method="post">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                        <input type="hidden" name="page" th:value="${defectivePage.number}">
+                                        <input th:id="${'variant-selection-' + item.id}" type="hidden" name="idBienTheMoi">
+                                        <button class="variant-picker-trigger" type="button"
+                                                th:attr="data-target-input=${'variant-selection-' + item.id},data-submit-button=${'variant-submit-' + item.id}"
+                                                aria-haspopup="dialog">
+                                            <span class="variant-picker-label">-- Chọn biến thể đúng --</span>
+                                            <i class="bi bi-search"></i>
+                                        </button>
+                                        <button th:id="${'variant-submit-' + item.id}" class="btn btn-secondary btn-sm" type="submit"
+                                                title="Chọn biến thể đúng trước khi đổi" disabled><i class="bi bi-arrow-left-right"></i> Đổi</button>
+                                    </form>
+                                    <form th:action="@{/admin/quan-ly-kho/hang-loi/{id}/huy(id=${item.id})}" method="post"
+                                          onsubmit="return confirm('Hủy sản phẩm này khỏi kho hàng lỗi? Thao tác không thể hoàn lại.');">
+                                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                        <input type="hidden" name="page" th:value="${defectivePage.number}">
+                                        <button class="btn btn-danger btn-sm" type="submit"><i class="bi bi-trash3"></i> Hủy sản phẩm</button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="form-actions" th:if="${defectivePage.totalPages > 1}" style="margin-top: 16px; align-items: center;">
+                    <a class="btn btn-secondary" th:if="${!defectivePage.first}"
+                       th:href="@{/admin/quan-ly-kho/hang-loi(page=${defectivePage.number - 1})}"><i class="bi bi-chevron-left"></i> Trang trước</a>
+                    <span class="muted" th:text="${'Trang ' + (defectivePage.number + 1) + ' / ' + defectivePage.totalPages}">Trang 1 / 1</span>
+                    <a class="btn btn-secondary" th:if="${!defectivePage.last}"
+                       th:href="@{/admin/quan-ly-kho/hang-loi(page=${defectivePage.number + 1})}">Trang sau <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </section>
+        </div>
+    </div>
+</div>
+<dialog id="variantPickerDialog" class="variant-picker-dialog" aria-labelledby="variantPickerTitle">
+    <div class="variant-picker-header">
+        <h3 id="variantPickerTitle">Chọn biến thể đúng</h3>
+        <button id="variantPickerClose" class="variant-picker-close" type="button" aria-label="Đóng"><i class="bi bi-x-lg"></i></button>
+    </div>
+    <div class="variant-picker-body">
+        <label class="sr-only" for="variantPickerSearch">Tìm biến thể</label>
+        <input id="variantPickerSearch" class="variant-picker-search" type="search" placeholder="Tìm theo tên sản phẩm, kiểu dáng, size hoặc màu sắc">
+        <div class="variant-picker-filters">
+            <select id="variantPickerProduct"><option value="">Tất cả sản phẩm</option></select>
+            <select id="variantPickerStyle"><option value="">Tất cả kiểu dáng</option></select>
+            <select id="variantPickerSize"><option value="">Tất cả size</option></select>
+            <select id="variantPickerColor"><option value="">Tất cả màu sắc</option></select>
+        </div>
+        <div id="variantPickerOptions" class="variant-picker-options">
+            <button th:each="variant : ${variants}" class="variant-picker-option" type="button"
+                    th:attr="data-id=${variant.id},data-product=${variant.sanPham != null ? variant.sanPham.tenSanPham : ''},data-style=${variant.kieuDang != null ? variant.kieuDang.tenKieuDang : ''},data-size=${variant.kichThuoc != null ? variant.kichThuoc.tenKichThuoc : ''},data-color=${variant.mauSac != null ? variant.mauSac.tenMau : ''}"
+                    th:text="${(variant.sanPham != null ? variant.sanPham.tenSanPham : 'Sản phẩm') + ' · ' + (variant.kieuDang != null ? variant.kieuDang.tenKieuDang : 'Chưa chọn') + ' · Size ' + (variant.kichThuoc != null ? variant.kichThuoc.tenKichThuoc : 'Chưa chọn') + ' · ' + (variant.mauSac != null ? variant.mauSac.tenMau : 'Chưa chọn')}">Giày · Cổ thấp · Size 40 · Đen</button>
+            <p id="variantPickerEmpty" class="variant-picker-empty" hidden>Không tìm thấy biến thể phù hợp.</p>
+        </div>
+    </div>
+</dialog>
+<script>
+    const variantPickerDialog = document.getElementById('variantPickerDialog');
+    const variantPickerSearch = document.getElementById('variantPickerSearch');
+    const variantPickerOptions = Array.from(document.querySelectorAll('.variant-picker-option'));
+    const variantPickerEmpty = document.getElementById('variantPickerEmpty');
+    const variantPickerFilters = {
+        product: document.getElementById('variantPickerProduct'),
+        style: document.getElementById('variantPickerStyle'),
+        size: document.getElementById('variantPickerSize'),
+        color: document.getElementById('variantPickerColor')
+    };
+    let activeVariantPicker = null;
+
+    function populateVariantFilter(filter, dataKey) {
+        [...new Set(variantPickerOptions.map(option => option.dataset[dataKey]).filter(Boolean))]
+            .sort((first, second) => first.localeCompare(second, 'vi'))
+            .forEach(value => filter.add(new Option(value, value)));
+    }
+
+    function filterVariantPickerOptions() {
+        const query = variantPickerSearch.value.trim().toLocaleLowerCase('vi');
+        let visibleCount = 0;
+        variantPickerOptions.forEach(option => {
+            const matches = (!query || option.textContent.toLocaleLowerCase('vi').includes(query))
+                && (!variantPickerFilters.product.value || option.dataset.product === variantPickerFilters.product.value)
+                && (!variantPickerFilters.style.value || option.dataset.style === variantPickerFilters.style.value)
+                && (!variantPickerFilters.size.value || option.dataset.size === variantPickerFilters.size.value)
+                && (!variantPickerFilters.color.value || option.dataset.color === variantPickerFilters.color.value);
+            option.hidden = !matches;
+            if (matches) visibleCount++;
+        });
+        variantPickerEmpty.hidden = visibleCount !== 0;
+    }
+
+    populateVariantFilter(variantPickerFilters.product, 'product');
+    populateVariantFilter(variantPickerFilters.style, 'style');
+    populateVariantFilter(variantPickerFilters.size, 'size');
+    populateVariantFilter(variantPickerFilters.color, 'color');
+    document.querySelectorAll('.variant-picker-trigger').forEach(trigger => trigger.addEventListener('click', () => {
+        activeVariantPicker = trigger;
+        variantPickerSearch.value = '';
+        Object.values(variantPickerFilters).forEach(filter => filter.value = '');
+        filterVariantPickerOptions();
+        variantPickerDialog.showModal();
+        variantPickerSearch.focus();
+    }));
+    variantPickerSearch.addEventListener('input', filterVariantPickerOptions);
+    Object.values(variantPickerFilters).forEach(filter => filter.addEventListener('change', filterVariantPickerOptions));
+    document.getElementById('variantPickerClose').addEventListener('click', () => variantPickerDialog.close());
+    variantPickerDialog.addEventListener('click', event => { if (event.target === variantPickerDialog) variantPickerDialog.close(); });
+    variantPickerOptions.forEach(option => option.addEventListener('click', () => {
+        if (!activeVariantPicker) return;
+        document.getElementById(activeVariantPicker.dataset.targetInput).value = option.dataset.id;
+        activeVariantPicker.querySelector('.variant-picker-label').textContent = option.textContent.trim();
+        document.getElementById(activeVariantPicker.dataset.submitButton).disabled = false;
+        variantPickerDialog.close();
+    }));
+</script>
+<script th:src="@{/js/portal-tab-session.js}"></script>
+<script th:src="@{/js/gg-spa.js}"></script>
+</body>
+</html>

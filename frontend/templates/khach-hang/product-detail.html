@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${sanPham.tenSanPham + ' | Gold Goose'}">Chi tiết sản phẩm | Gold Goose</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/shop.css}">
+</head>
+<body>
+<main class="shop-shell">
+    <div class="gg-announce">Miễn phí đổi trả trong 30 ngày - Giao nhanh toàn quốc - <strong>Bộ sưu tập mới đã lên kệ</strong></div>
+
+    <nav class="shop-topbar">
+        <a class="brand-mark" th:href="@{/mua-hang/san-pham}"><img th:src="@{/images/logo-golden-goose.png}" alt="Gold Goose"></a>
+        <div class="shop-nav">
+            <a class="cart-link" th:href="@{/khach-hang/gio-hang(clientKey=${clientKey})}">
+                <i class="bi bi-bag"></i> Giỏ hàng
+            </a>
+            <a th:href="@{/tra-cuu-tra-hang(clientKey=${clientKey})}">
+                <i class="bi bi-search"></i> Tra cứu đơn hàng
+            </a>
+            <a th:href="@{/khach-hang(clientKey=${clientKey})}" th:if="${loggedInCustomer}">
+                <i class="bi bi-person-circle"></i> Tài khoản
+            </a>
+            <a th:href="@{/mua-hang/dang-nhap(clientKey=${clientKey})}" th:unless="${loggedInCustomer}">
+                <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
+            </a>
+        </div>
+    </nav>
+
+    <div class="store-main">
+        <div class="store-section">
+            <p class="muted" style="margin-top: 22px; font-size: 13px;">
+                <span th:if="${sanPham.danhMuc != null}" th:text="${sanPham.danhMuc.tenDanhMuc}">Nike</span>
+                <span th:if="${sanPham.danhMuc != null}"> / </span>
+                <span th:text="${sanPham.tenSanPham}">Air Jordan 1</span>
+            </p>
+
+            <div class="alert success" th:if="${success}" th:text="${success}"></div>
+            <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+            <div class="pdp">
+                <div class="pdp-gallery">
+                    <div class="pdp-placeholder" th:if="${#lists.isEmpty(images)}"><i class="bi bi-image"></i></div>
+                    <img th:if="${not #lists.isEmpty(images)}" id="pdpMainImg"
+                         class="pdp-main-img" th:src="${images[0]}" th:alt="${sanPham.tenSanPham}">
+                    <div class="pdp-thumbs" th:if="${images.size() > 1}">
+                        <img th:each="img, st : ${images}" th:src="${img}"
+                             th:classappend="${st.first} ? ' is-active'"
+                             th:attr="data-full=${img}" alt="Ảnh sản phẩm">
+                    </div>
+                </div>
+
+                <div class="pdp-info">
+                    <p class="pdp-cat" th:text="${sanPham.danhMuc != null ? sanPham.danhMuc.tenDanhMuc : 'Sneaker'}">Nike</p>
+                    <h1 th:text="${sanPham.tenSanPham}">Giày Air Jordan 1 High</h1>
+                    <p class="muted" th:if="${not #lists.isEmpty(variants)}">
+                        <strong>Chất liệu:</strong> <span id="pdpMaterial">Hãy chọn biến thể</span>
+                    </p>
+
+                    <p id="pdpPrice" class="pdp-price" th:if="${priceFrom != null}">
+                        <span th:if="${priceTo == null or priceFrom == priceTo}"
+                              th:text="${#numbers.formatDecimal(priceFrom, 0, 'COMMA', 0, 'POINT') + ' đ'}">2,700,000 đ</span>
+                        <span th:unless="${priceTo == null or priceFrom == priceTo}"
+                              th:text="${#numbers.formatDecimal(priceFrom, 0, 'COMMA', 0, 'POINT') + ' đ - ' + #numbers.formatDecimal(priceTo, 0, 'COMMA', 0, 'POINT') + ' đ'}">2,700,000 đ - 3,100,000 đ</span>
+                    </p>
+                    <p class="muted" th:text="${'Còn ' + totalStock + ' sản phẩm trong kho'}">Còn 24 sản phẩm trong kho</p>
+                    <div class="alert warning" th:if="${#lists.isEmpty(variants)}" style="margin-top: 20px;">
+                        Sản phẩm tạm hết hàng. Vui lòng quay lại sau.
+                    </div>
+
+                    <form id="variantForm" th:unless="${#lists.isEmpty(variants)}" th:action="@{/khach-hang/gio-hang/them}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <input type="hidden" name="clientKey" th:value="${clientKey}">
+                        <input id="selectedVariantId" type="hidden" name="idSanPhamChiTiet">
+
+                        <div class="pdp-block">
+                            <span class="pdp-label">1. Chọn kiểu dáng</span>
+                            <div class="variant-options" data-option-group="style">
+                                <button class="variant-choice" type="button" th:each="style : ${styleOptions}"
+                                        th:attr="data-id=${style.id}" th:text="${style.tenKieuDang}">Cổ cao</button>
+                            </div>
+                        </div>
+
+                        <div class="pdp-block">
+                            <span class="pdp-label">2. Chọn màu sắc</span>
+                            <div class="variant-options" data-option-group="color">
+                                <button class="variant-choice" type="button" th:each="color : ${colorOptions}"
+                                        th:attr="data-id=${color.id}" th:text="${color.tenMau}">Trắng</button>
+                            </div>
+                        </div>
+
+                        <div class="pdp-block">
+                            <span class="pdp-label">3. Chọn size</span>
+                            <div class="variant-options" data-option-group="size">
+                                <button class="variant-choice" type="button" th:each="size : ${sizeOptions}"
+                                        th:attr="data-id=${size.id}" th:text="${size.tenKichThuoc}">40</button>
+                            </div>
+                            <p id="variantStock" class="muted" style="margin-top: 10px;">Hãy chọn kiểu dáng, màu sắc và size.</p>
+                            <div id="selectedVariantDiscount" class="selected-variant-discount" hidden>
+                                <span id="selectedVariantDiscountBadge" class="selected-variant-discount-badge">-10%</span>
+                                <span>Sản phẩm của bạn đang được giảm giá</span>
+                            </div>
+                            <div id="discountNotice" class="alert success" style="margin-top: 10px;" hidden></div>
+                        </div>
+
+                        <div class="pdp-block">
+                            <span class="pdp-label">Số lượng</span>
+                            <div class="pdp-buy">
+                                <input id="variantQuantity" name="soLuong" type="number" min="1" step="1" value="1" required disabled>
+                                <button id="addToCartButton" class="btn btn-primary btn-pill" type="submit" style="padding: 14px 32px;" disabled>
+                                    <i class="bi bi-bag-plus"></i> Thêm vào giỏ
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <div id="variantData" hidden>
+                        <i th:each="v : ${variants}"
+                           th:attr="data-id=${v.id},data-style=${v.kieuDang != null ? v.kieuDang.id : ''},data-color=${v.mauSac != null ? v.mauSac.id : ''},data-size=${v.kichThuoc != null ? v.kichThuoc.id : ''},data-material=${v.chatLieu != null ? v.chatLieu.tenChatLieu : 'Chưa cập nhật'},data-stock=${v.soLuong != null ? v.soLuong : 0},data-price=${v.giaBan}"
+                           th:text="${'Tồn kho: ' + (v.soLuong != null ? v.soLuong : 0) + ' sản phẩm'}"></i>
+                    </div>
+                    <div id="discountData" hidden>
+                        <i th:each="notice : ${variantDiscountNotices}"
+                           th:attr="data-variant-id=${notice.variantId},data-message=${notice.message},data-type=${notice.discountType},data-value=${notice.discountValue},data-maximum=${notice.maximumDiscount},data-minimum=${notice.minimumSubtotal}"></i>
+                    </div>
+
+                    <div class="pdp-meta">
+                        <div class="summary-row"><span class="muted"><i class="bi bi-truck"></i> Giao hàng</span><span>Toàn quốc, 2-5 ngày</span></div>
+                        <div class="summary-row"><span class="muted"><i class="bi bi-arrow-repeat"></i> Đổi trả</span><span>Miễn phí trong 30 ngày</span></div>
+                        <div class="summary-row"><span class="muted"><i class="bi bi-shield-check"></i> Cam kết</span><span>Sản phẩm chính hãng</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="store-footer">
+            <div class="store-footer-inner">
+                <div>
+                    <a class="brand-mark" th:href="@{/mua-hang/san-pham}"><img th:src="@{/images/logo-golden-goose.png}" alt="Gold Goose"></a>
+                    <p style="max-width: 280px; margin-top: 10px;">Sneaker tuyển chọn cho người định hình phong cách riêng.</p>
+                </div>
+                <div>
+                    <h4>Mua sắm</h4>
+                    <a th:href="@{/mua-hang/san-pham(clientKey=${clientKey})}">Tất cả sản phẩm</a>
+                    <a th:href="@{/khach-hang/gio-hang(clientKey=${clientKey})}">Giỏ hàng</a>
+                </div>
+                <div>
+                    <h4>Liên hệ</h4>
+                    <a href="tel:0344526861"><i class="bi bi-telephone"></i> 0344526861</a>
+                    <a href="mailto:goldengoose@gmail.com"><i class="bi bi-envelope"></i> goldengoose@gmail.com</a>
+                    <a class="store-address" href="https://www.google.com/maps/search/?api=1&query=120%20Ph%E1%BB%91%20B%E1%BA%AFc%20C%E1%BA%A7u%2C%20B%E1%BA%AFc%20C%E1%BA%A7u%203%2C%20B%E1%BB%93%20%C4%90%E1%BB%81%2C%20H%C3%A0%20N%E1%BB%99i%2C%20Vi%E1%BB%87t%20Nam" target="_blank" rel="noopener"><i class="bi bi-geo-alt"></i> 120 Phố Bắc Cầu, Bắc Cầu 3, Bồ Đề, Hà Nội, Việt Nam</a>
+                </div>
+            </div>
+            <div class="store-footer-bottom">© 2026 Gold Goose Sneaker - Đồ án tốt nghiệp</div>
+        </footer>
+    </div>
+</main>
+<script>
+    (function () {
+        var main = document.getElementById('pdpMainImg');
+        if (!main) { return; }
+        document.querySelectorAll('.pdp-thumbs img').forEach(function (thumb) {
+            thumb.addEventListener('click', function () {
+                main.src = thumb.getAttribute('data-full');
+                document.querySelectorAll('.pdp-thumbs img').forEach(function (t) { t.classList.remove('is-active'); });
+                thumb.classList.add('is-active');
+            });
+        });
+    })();
+</script>
+<script>
+    (function () {
+        var dataRoot = document.getElementById('variantData');
+        if (!dataRoot) { return; }
+
+        var variants = Array.prototype.map.call(dataRoot.querySelectorAll('i'), function (item) {
+            return {
+                id: item.dataset.id,
+                style: item.dataset.style,
+                color: item.dataset.color,
+                size: item.dataset.size,
+                material: item.dataset.material,
+                stock: Number(item.dataset.stock || 0),
+                price: Number(item.dataset.price || 0)
+            };
+        });
+        var selected = { style: null, color: null, size: null };
+        var selectedVariantId = document.getElementById('selectedVariantId');
+        var quantity = document.getElementById('variantQuantity');
+        var addButton = document.getElementById('addToCartButton');
+        var stockNote = document.getElementById('variantStock');
+        var discountNotice = document.getElementById('discountNotice');
+        var selectedVariantDiscount = document.getElementById('selectedVariantDiscount');
+        var selectedVariantDiscountBadge = document.getElementById('selectedVariantDiscountBadge');
+        var priceDisplay = document.getElementById('pdpPrice');
+        var materialDisplay = document.getElementById('pdpMaterial');
+        var discountNotices = Array.prototype.map.call(
+            document.querySelectorAll('#discountData i'),
+            function (item) {
+                return {
+                    variantId: item.dataset.variantId,
+                    message: item.dataset.message,
+                    type: item.dataset.type,
+                    value: Number(item.dataset.value || 0),
+                    maximum: Number(item.dataset.maximum || 0),
+                    minimum: Number(item.dataset.minimum || 0)
+                };
+            });
+        var currentVariant = null;
+
+        function isPending(dimension) {
+            return (dimension === 'color' && !selected.style)
+                || (dimension === 'size' && (!selected.style || !selected.color));
+        }
+
+        function hasVariant(dimension, value, inStockOnly) {
+            return variants.some(function (variant) {
+                if (variant[dimension] !== value || (inStockOnly && variant.stock <= 0)) { return false; }
+                return (dimension === 'style' || !selected.style || variant.style === selected.style)
+                    && (dimension === 'color' || !selected.color || variant.color === selected.color);
+            });
+        }
+
+        function offerAmount(offer, variant) {
+            var amount = offer.type === 'PERCENT' ? Number(variant.price || 0) * offer.value / 100 : offer.value;
+            if (offer.type === 'PERCENT' && offer.maximum > 0) { amount = Math.min(amount, offer.maximum); }
+            return Math.min(amount, Number(variant.price || 0));
+        }
+
+        function offerBadge(offer) {
+            return offer.type === 'PERCENT'
+                ? '-' + new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(offer.value) + '%'
+                : '-' + new Intl.NumberFormat('vi-VN').format(offer.value) + ' đ';
+        }
+
+        function bestPromotionForOption(dimension, value) {
+            var best = null;
+            variants.forEach(function (variant) {
+                if (variant[dimension] !== value || variant.stock <= 0) { return; }
+                if (dimension !== 'style' && selected.style && variant.style !== selected.style) { return; }
+                if (dimension === 'size' && selected.color && variant.color !== selected.color) { return; }
+                discountNotices
+                    .filter(function (offer) {
+                        return offer.variantId === variant.id && Number(variant.price || 0) >= offer.minimum;
+                    })
+                    .forEach(function (offer) {
+                        var amount = offerAmount(offer, variant);
+                        if (!best || amount > best.amount) {
+                            best = { amount: amount, badge: offerBadge(offer) };
+                        }
+                    });
+            });
+            return best;
+        }
+
+        function updateOptions() {
+            document.querySelectorAll('[data-option-group]').forEach(function (group) {
+                var dimension = group.dataset.optionGroup;
+                group.querySelectorAll('.variant-choice').forEach(function (button) {
+                    var pending = isPending(dimension);
+                    var exists = hasVariant(dimension, button.dataset.id, false);
+                    var inStock = hasVariant(dimension, button.dataset.id, true);
+                    button.disabled = pending || !exists;
+                    button.classList.toggle('is-disabled', pending || !exists);
+                    button.classList.toggle('is-out-of-stock', !pending && exists && !inStock);
+                    button.classList.toggle('is-selected', selected[dimension] === button.dataset.id);
+                    var promotion = !pending && exists
+                        ? bestPromotionForOption(dimension, button.dataset.id) : null;
+                    button.classList.toggle('is-discounted', Boolean(promotion));
+                    if (promotion) {
+                        button.dataset.discount = promotion.badge;
+                    } else {
+                        delete button.dataset.discount;
+                    }
+                });
+            });
+        }
+
+        function updateVariant() {
+            var variant = variants.find(function (item) {
+                return item.style === selected.style
+                    && item.color === selected.color && item.size === selected.size;
+            });
+            var available = variant && variant.stock > 0;
+            currentVariant = available ? variant : null;
+            if (materialDisplay) {
+                materialDisplay.textContent = variant ? variant.material : 'Hãy chọn biến thể';
+            }
+            selectedVariantId.value = available ? variant.id : '';
+            quantity.disabled = !available;
+            addButton.disabled = !available;
+            quantity.max = available ? String(variant.stock) : '';
+            if (available && Number(quantity.value || 1) > variant.stock) {
+                quantity.value = String(variant.stock);
+            }
+            var selectedQuantity = Math.max(1, Number(quantity.value || 1));
+            var subtotal = variant ? Number(variant.price || 0) * selectedQuantity : 0;
+            var offers = variant ? discountNotices
+                .filter(function (offer) { return offer.variantId === variant.id && subtotal >= offer.minimum; })
+                .map(function (offer) {
+                    var amount = offerAmount(offer, variant);
+                    var badge = offerBadge(offer);
+                    return {
+                        message: offer.message,
+                        amount: amount,
+                        badge: badge
+                    };
+                }) : [];
+            var bestOffer = offers.reduce(function (best, offer) {
+                return !best || offer.amount > best.amount ? offer : best;
+            }, null);
+            discountNotice.hidden = offers.length === 0;
+            discountNotice.textContent = offers.map(function (offer) { return offer.message; }).join(' ');
+            selectedVariantDiscount.hidden = !bestOffer;
+            selectedVariantDiscountBadge.textContent = bestOffer ? bestOffer.badge : '';
+            if (priceDisplay && variant) {
+                var bestDiscount = bestOffer ? bestOffer.amount : 0;
+                var finalPrice = Math.max(0, Number(variant.price || 0) - bestDiscount);
+                if (bestOffer) {
+                    priceDisplay.innerHTML = '<span class="pdp-original-price">'
+                        + new Intl.NumberFormat('vi-VN').format(variant.price) + ' đ</span> '
+                        + '<span class="pdp-sale-price">'
+                        + new Intl.NumberFormat('vi-VN').format(finalPrice) + ' đ</span>';
+                } else {
+                    priceDisplay.textContent = new Intl.NumberFormat('vi-VN').format(finalPrice) + ' đ';
+                }
+            }
+            stockNote.textContent = available
+                ? 'Còn ' + variant.stock + ' sản phẩm trong kho.'
+                : variant
+                    ? 'Biến thể bạn chọn đã hết hàng.'
+                    : 'Hãy chọn kiểu dáng, màu sắc và size.';
+        }
+
+        document.querySelectorAll('[data-option-group]').forEach(function (group) {
+            var dimension = group.dataset.optionGroup;
+            group.querySelectorAll('.variant-choice').forEach(function (button) {
+                button.addEventListener('click', function () {
+                    if (button.disabled) { return; }
+                    selected[dimension] = button.dataset.id;
+                    if (dimension === 'style') { selected.color = null; selected.size = null; }
+                    if (dimension === 'color') { selected.size = null; }
+                    updateOptions();
+                    updateVariant();
+                });
+            });
+        });
+
+        updateOptions();
+        updateVariant();
+        quantity.addEventListener('input', updateVariant);
+    })();
+</script>
+<script th:src="@{/js/portal-tab-session.js}"></script>
+<script th:src="@{/js/shopping-chatbot.js}"></script>
+<script th:src="@{/js/gg-spa.js}"></script>
+</body>
+</html>

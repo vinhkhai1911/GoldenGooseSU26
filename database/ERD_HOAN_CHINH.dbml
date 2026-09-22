@@ -1,0 +1,452 @@
+// ERD nghiệp vụ hiện tại. Dùng dbdiagram.io để xem dạng database.
+// Tên nghiệp vụ: hang. Mapping tên vật lý cũ: danh_muc.
+
+Table vai_tro {
+  id_vai_tro int [pk, increment]
+  ten_vai_tro varchar(50)
+  trang_thai boolean
+}
+
+Table nguoi_dung {
+  id_nguoi_dung int [pk, increment]
+  id_vai_tro int
+  ho_ten varchar(150)
+  email varchar(150) [unique]
+  so_dien_thoai varchar(20) [unique]
+  mat_khau varchar(255)
+  yeu_cau_dat_mat_khau boolean
+  so_du decimal(18,2)
+  trang_thai boolean
+  ngay_tao datetime
+}
+
+Table hang {
+  id_hang int [pk, increment]
+  ten_hang varchar(150)
+  trang_thai boolean
+}
+
+Table kich_thuoc {
+  id_kich_thuoc int [pk, increment]
+  ten_kich_thuoc varchar(50)
+  trang_thai boolean
+}
+
+Table mau_sac {
+  id_mau_sac int [pk, increment]
+  ten_mau varchar(50)
+  trang_thai boolean
+}
+
+Table kieu_dang {
+  id_kieu_dang int [pk, increment]
+  ten_kieu_dang varchar(100)
+  trang_thai boolean
+}
+
+Table chat_lieu {
+  id_chat_lieu int [pk, increment]
+  ten_chat_lieu varchar(150) [unique]
+  trang_thai boolean
+}
+
+Table san_pham {
+  id_san_pham int [pk, increment]
+  id_hang int [note: 'FK legacy']
+  id_kieu_dang int [note: 'FK legacy']
+  ten_san_pham varchar(200)
+  gia_goc decimal(18,2)
+  trang_thai boolean
+}
+
+Table san_pham_hang {
+  id_san_pham int [pk]
+  id_hang int [pk]
+}
+
+Table san_pham_kieu_dang {
+  id_san_pham int [pk]
+  id_kieu_dang int [pk]
+}
+
+Table hinh_anh_san_pham {
+  id_hinh_anh int [pk, increment]
+  id_san_pham int
+  url varchar(255)
+  trang_thai boolean
+}
+
+Table san_pham_chi_tiet {
+  id_spct int [pk, increment]
+  id_san_pham int
+  id_kich_thuoc int
+  id_mau_sac int
+  id_kieu_dang int
+  id_chat_lieu int
+  so_luong int
+  gia_ban decimal(18,2)
+  trang_thai boolean
+}
+
+Table lich_su_kho {
+  id_lich_su_kho int [pk, increment]
+  id_spct int
+  loai varchar(50)
+  so_luong int
+  nguoi_thuc_hien varchar(150)
+  ngay_tao datetime
+}
+
+Table gio_hang {
+  id_gio_hang int [pk, increment]
+  id_nguoi_dung int
+  client_key varchar(64)
+  trang_thai varchar(30)
+  ngay_tao datetime
+}
+
+Table gio_hang_chi_tiet {
+  id_ghct int [pk, increment]
+  id_gio_hang int
+  id_spct int
+  so_luong int
+  don_gia decimal(18,2)
+}
+
+Table ma_giam_gia {
+  id_ma_giam_gia int [pk, increment]
+  ma_code varchar(50) [unique]
+  ten_giam_gia varchar(200)
+  loai_ma varchar(20)
+  kieu_giam_gia varchar(20)
+  pham_vi_ap_dung varchar(20)
+  gia_tri_giam decimal(18,2)
+  gia_tri_giam_toi_da decimal(18,2)
+  gia_tri_toi_thieu decimal(18,2)
+  so_luong int
+  so_luong_da_dung int
+  ngay_bat_dau datetime
+  ngay_ket_thuc datetime
+  trang_thai boolean
+}
+
+Table ma_giam_gia_san_pham_chi_tiet {
+  id_ma_giam_gia int [pk]
+  id_spct int [pk]
+}
+
+Table ma_giam_gia_khach_hang {
+  id_ma_giam_gia int [pk]
+  id_nguoi_dung int [pk]
+}
+
+Table dot_giam_gia {
+  id_dot_giam_gia int [pk, increment]
+  ma_dot varchar(50) [unique]
+  ten_dot varchar(150)
+  kieu_giam_gia varchar(20)
+  gia_tri_giam decimal(18,2)
+  ngay_bat_dau datetime
+  ngay_ket_thuc datetime
+  trang_thai boolean
+}
+
+Table giam_gia_san_pham {
+  id_giam_gia_san_pham int [pk, increment]
+  id_dot_giam_gia int
+  id_san_pham int
+  trang_thai boolean
+}
+
+Table dot_giam_gia_san_pham_chi_tiet {
+  id_dot_giam_gia int [pk]
+  id_spct int [pk]
+}
+
+Table tinh {
+  id_tinh int [pk, increment]
+  ten_tinh varchar(100)
+  trang_thai boolean
+}
+
+Table huyen {
+  id_huyen int [pk, increment]
+  id_tinh int
+  ten_huyen varchar(100)
+  trang_thai boolean
+}
+
+Table xa {
+  id_xa int [pk, increment]
+  id_huyen int
+  ten_xa varchar(100)
+  trang_thai boolean
+}
+
+Table dia_chi_van_chuyen {
+  id_dia_chi int [pk, increment]
+  id_nguoi_dung int
+  id_xa int
+  dia_chi_chi_tiet varchar(255)
+  so_dien_thoai varchar(20)
+  trang_thai boolean
+}
+
+Table hoa_don {
+  id_hoa_don int [pk, increment]
+  id_nguoi_dung int
+  id_ma_giam_gia int
+  id_xa_giao_hang int
+  ten_khach_le varchar(150)
+  email_khach_le varchar(150)
+  sdt_khach_le varchar(20)
+  sdt_nguoi_nhan varchar(20)
+  client_key_khach_le varchar(64)
+  dia_chi_giao_hang varchar(255)
+  phi_van_chuyen decimal(18,2)
+  phi_van_chuyen_goc decimal(18,2)
+  giam_phi_van_chuyen decimal(18,2)
+  phuong_thuc_van_chuyen varchar(30)
+  don_vi_van_chuyen varchar(100)
+  ma_van_don varchar(80)
+  ngay_giao_du_kien datetime
+  tong_tien decimal(18,2)
+  trang_thai_don varchar(30)
+  phuong_thuc_thanh_toan varchar(30)
+  trang_thai_thanh_toan varchar(30)
+  ma_thanh_toan varchar(80)
+  ngay_tao datetime
+}
+
+Table hoa_don_chi_tiet {
+  id_hdct int [pk, increment]
+  id_hoa_don int
+  id_spct int
+  so_luong int
+  gia decimal(18,2)
+}
+
+Table lich_su_su_dung_ma_giam_gia {
+  id_ls int [pk, increment]
+  id_ma_giam_gia int
+  id_hoa_don int
+  ngay_su_dung datetime
+}
+
+Table lich_su_hoa_don {
+  id_ls_hd int [pk, increment]
+  id_hoa_don int
+  trang_thai varchar(30)
+  ngay_cap_nhat datetime
+}
+
+Table pt_thanh_toan {
+  id_pttt int [pk, increment]
+  ten_pttt varchar(100)
+  trang_thai boolean
+}
+
+Table lich_su_thanh_toan {
+  id_lstt int [pk, increment]
+  id_hoa_don int
+  id_pttt int
+  so_tien decimal(18,2)
+  trang_thai_thanh_toan varchar(30)
+  ngay_thanh_toan datetime
+}
+
+Table cau_hinh_van_chuyen {
+  id_cau_hinh int [pk, increment]
+  ma_khu_vuc varchar(30) [unique]
+  ten_khu_vuc varchar(120)
+  phi_tieu_chuan decimal(18,2)
+  phi_giao_nhanh decimal(18,2)
+  so_ngay_toi_thieu int
+  so_ngay_toi_da int
+  trang_thai boolean
+}
+
+Table voucher_van_chuyen {
+  id_voucher_van_chuyen int [pk, increment]
+  ma_code varchar(50) [unique]
+  gia_tri_giam decimal(18,2)
+  gia_tri_don_toi_thieu decimal(18,2)
+  ngay_bat_dau datetime
+  ngay_ket_thuc datetime
+  trang_thai boolean
+}
+
+Table nap_tien {
+  id_nap_tien int [pk, increment]
+  ma_don varchar(20) [unique]
+  id_nguoi_dung int
+  so_tien decimal(18,2)
+  cong_thanh_toan varchar(150)
+  trang_thai varchar(30)
+  ngay_tao datetime
+}
+
+Table rut_tien {
+  id_rut_tien int [pk, increment]
+  ma_yeu_cau varchar(30) [unique]
+  id_nguoi_dung int
+  so_tien decimal(18,2)
+  ten_ngan_hang varchar(150)
+  so_tai_khoan varchar(50)
+  chu_tai_khoan varchar(150)
+  trang_thai varchar(30)
+  ly_do_tu_choi varchar(500)
+  ngay_tao datetime
+  ngay_xu_ly datetime
+}
+
+Table yeu_cau_tra_hang {
+  id_yeu_cau_tra_hang int [pk, increment]
+  ma_yeu_cau varchar(30) [unique]
+  id_hoa_don int
+  id_nguoi_dung int
+  ly_do varchar(100)
+  ghi_chu varchar(1000)
+  duong_dan_minh_chung varchar(500)
+  trang_thai varchar(30)
+  so_tien_hoan decimal(18,2)
+  phuong_thuc_hoan varchar(100)
+  ngan_hang_hoan varchar(100)
+  so_tai_khoan_hoan varchar(50)
+  ten_chu_tai_khoan_hoan varchar(150)
+  ly_do_tu_choi varchar(1000)
+  ket_qua_kiem_tra varchar(100)
+  ngay_tao datetime
+  ngay_cap_nhat datetime
+}
+
+Table chi_tiet_tra_hang {
+  id_chi_tiet_tra_hang int [pk, increment]
+  id_yeu_cau_tra_hang int
+  id_hdct int
+  so_luong int
+  so_tien_hoan decimal(18,2)
+  nhap_lai_kho boolean
+}
+
+Table lich_su_tra_hang {
+  id_lich_su_tra_hang int [pk, increment]
+  id_yeu_cau_tra_hang int
+  trang_thai varchar(30)
+  noi_dung varchar(1000)
+  ngay_tao datetime
+}
+
+Table anh_minh_chung_tra_hang {
+  id_anh_minh_chung int [pk, increment]
+  id_yeu_cau_tra_hang int
+  duong_dan varchar(500)
+  thu_tu int
+  ngay_tao datetime
+}
+
+Table san_pham_hoan_tra {
+  id_san_pham_hoan_tra int [pk, increment]
+  id_chi_tiet_tra_hang int
+  id_spct int
+  so_luong int
+  ly_do varchar(1000)
+  ngay_tao datetime
+}
+
+Table doi_tra {
+  id_doi_tra int [pk, increment]
+  id_hoa_don int
+  ly_do varchar(255)
+  trang_thai varchar(30)
+  ngay_yeu_cau datetime
+}
+
+Table chat_conversation {
+  id_chat_conversation int [pk, increment]
+  id_nguoi_dung int
+  assigned_agent_id int
+  client_key varchar(64)
+  tieu_de varchar(150)
+  loai_cuoc_chat varchar(20)
+  ngay_tao datetime
+  ngay_cap_nhat datetime
+}
+
+Table chat_message {
+  id_chat_message int [pk, increment]
+  id_chat_conversation int
+  nguoi_gui varchar(30)
+  ten_nguoi_gui varchar(150)
+  noi_dung varchar(1000)
+  trang_thai varchar(20)
+  ngay_gui datetime
+}
+
+Table thong_bao {
+  id_thong_bao int [pk, increment]
+  doi_tuong_nhan varchar(30)
+  id_nguoi_dung int
+  client_key varchar(64)
+  loai_thong_bao varchar(30)
+  tieu_de varchar(180)
+  noi_dung varchar(500)
+  url varchar(255)
+  da_doc boolean
+  ngay_tao datetime
+}
+
+Ref: nguoi_dung.id_vai_tro > vai_tro.id_vai_tro
+Ref: san_pham.id_hang > hang.id_hang
+Ref: san_pham.id_kieu_dang > kieu_dang.id_kieu_dang
+Ref: san_pham_hang.id_san_pham > san_pham.id_san_pham
+Ref: san_pham_hang.id_hang > hang.id_hang
+Ref: san_pham_kieu_dang.id_san_pham > san_pham.id_san_pham
+Ref: san_pham_kieu_dang.id_kieu_dang > kieu_dang.id_kieu_dang
+Ref: hinh_anh_san_pham.id_san_pham > san_pham.id_san_pham
+Ref: san_pham_chi_tiet.id_san_pham > san_pham.id_san_pham
+Ref: san_pham_chi_tiet.id_kich_thuoc > kich_thuoc.id_kich_thuoc
+Ref: san_pham_chi_tiet.id_mau_sac > mau_sac.id_mau_sac
+Ref: san_pham_chi_tiet.id_kieu_dang > kieu_dang.id_kieu_dang
+Ref: san_pham_chi_tiet.id_chat_lieu > chat_lieu.id_chat_lieu
+Ref: lich_su_kho.id_spct > san_pham_chi_tiet.id_spct
+Ref: gio_hang.id_nguoi_dung > nguoi_dung.id_nguoi_dung
+Ref: gio_hang_chi_tiet.id_gio_hang > gio_hang.id_gio_hang
+Ref: gio_hang_chi_tiet.id_spct > san_pham_chi_tiet.id_spct
+Ref: ma_giam_gia_san_pham_chi_tiet.id_ma_giam_gia > ma_giam_gia.id_ma_giam_gia
+Ref: ma_giam_gia_san_pham_chi_tiet.id_spct > san_pham_chi_tiet.id_spct
+Ref: ma_giam_gia_khach_hang.id_ma_giam_gia > ma_giam_gia.id_ma_giam_gia
+Ref: ma_giam_gia_khach_hang.id_nguoi_dung > nguoi_dung.id_nguoi_dung
+Ref: giam_gia_san_pham.id_dot_giam_gia > dot_giam_gia.id_dot_giam_gia
+Ref: giam_gia_san_pham.id_san_pham > san_pham.id_san_pham
+Ref: dot_giam_gia_san_pham_chi_tiet.id_dot_giam_gia > dot_giam_gia.id_dot_giam_gia
+Ref: dot_giam_gia_san_pham_chi_tiet.id_spct > san_pham_chi_tiet.id_spct
+Ref: huyen.id_tinh > tinh.id_tinh
+Ref: xa.id_huyen > huyen.id_huyen
+Ref: dia_chi_van_chuyen.id_nguoi_dung > nguoi_dung.id_nguoi_dung
+Ref: dia_chi_van_chuyen.id_xa > xa.id_xa
+Ref: hoa_don.id_nguoi_dung > nguoi_dung.id_nguoi_dung
+Ref: hoa_don.id_ma_giam_gia > ma_giam_gia.id_ma_giam_gia
+Ref: hoa_don.id_xa_giao_hang > xa.id_xa
+Ref: hoa_don_chi_tiet.id_hoa_don > hoa_don.id_hoa_don
+Ref: hoa_don_chi_tiet.id_spct > san_pham_chi_tiet.id_spct
+Ref: lich_su_su_dung_ma_giam_gia.id_ma_giam_gia > ma_giam_gia.id_ma_giam_gia
+Ref: lich_su_su_dung_ma_giam_gia.id_hoa_don > hoa_don.id_hoa_don
+Ref: lich_su_hoa_don.id_hoa_don > hoa_don.id_hoa_don
+Ref: lich_su_thanh_toan.id_hoa_don > hoa_don.id_hoa_don
+Ref: lich_su_thanh_toan.id_pttt > pt_thanh_toan.id_pttt
+Ref: nap_tien.id_nguoi_dung > nguoi_dung.id_nguoi_dung
+Ref: rut_tien.id_nguoi_dung > nguoi_dung.id_nguoi_dung
+Ref: yeu_cau_tra_hang.id_hoa_don > hoa_don.id_hoa_don
+Ref: yeu_cau_tra_hang.id_nguoi_dung > nguoi_dung.id_nguoi_dung
+Ref: chi_tiet_tra_hang.id_yeu_cau_tra_hang > yeu_cau_tra_hang.id_yeu_cau_tra_hang
+Ref: chi_tiet_tra_hang.id_hdct > hoa_don_chi_tiet.id_hdct
+Ref: lich_su_tra_hang.id_yeu_cau_tra_hang > yeu_cau_tra_hang.id_yeu_cau_tra_hang
+Ref: anh_minh_chung_tra_hang.id_yeu_cau_tra_hang > yeu_cau_tra_hang.id_yeu_cau_tra_hang
+Ref: san_pham_hoan_tra.id_chi_tiet_tra_hang > chi_tiet_tra_hang.id_chi_tiet_tra_hang
+Ref: san_pham_hoan_tra.id_spct > san_pham_chi_tiet.id_spct
+Ref: doi_tra.id_hoa_don > hoa_don.id_hoa_don
+Ref: chat_conversation.id_nguoi_dung > nguoi_dung.id_nguoi_dung
+Ref: chat_conversation.assigned_agent_id > nguoi_dung.id_nguoi_dung
+Ref: chat_message.id_chat_conversation > chat_conversation.id_chat_conversation
+Ref: thong_bao.id_nguoi_dung > nguoi_dung.id_nguoi_dung

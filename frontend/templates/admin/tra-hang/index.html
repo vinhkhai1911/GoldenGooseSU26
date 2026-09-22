@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yêu cầu trả hàng | Gold Goose</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+<div class="admin-shell">
+    <aside class="admin-sidebar">
+        <a class="brand-mark" th:href="@{/mua-hang/san-pham}"><img th:src="@{/images/logo-golden-goose.png}" alt="Gold Goose"></a>
+        <p class="nav-group-label">Tổng quan</p>
+        <a th:href="@{/admin}"><i class="bi bi-speedometer2"></i><span>Dashboard</span></a>
+        <a th:href="@{/admin/thong-ke}"><i class="bi bi-bar-chart-line"></i><span>Thống kê</span></a>
+        <p class="nav-group-label" th:if="${canManageEmployees}">Quản trị hệ thống</p>
+        <a th:if="${canManageEmployees}" th:href="@{/admin/nhan-vien}"><i class="bi bi-person-badge"></i><span>Quản lý nhân viên</span></a>
+        <p class="nav-group-label">Hãng &amp; sản phẩm</p>
+        <a th:href="@{/admin/danh-muc}"><i class="bi bi-tags"></i><span>Hãng</span></a>
+        <a th:href="@{/admin/san-pham}"><i class="bi bi-box-seam"></i><span>Sản phẩm</span></a>
+        <a th:href="@{/admin/san-pham-chi-tiet}"><i class="bi bi-grid-3x3-gap"></i><span>Biến thể sản phẩm</span></a>
+        <a th:href="@{/admin/quan-ly-kho}"><i class="bi bi-boxes"></i><span>Nhập hàng</span></a>
+        <a th:href="@{/admin/quan-ly-kho/hang-loi}"><i class="bi bi-exclamation-triangle"></i><span>Xử lý hàng lỗi</span></a>
+        <a th:href="@{/admin/kich-thuoc}"><i class="bi bi-rulers"></i><span>Size</span></a>
+        <a th:href="@{/admin/mau-sac}"><i class="bi bi-palette"></i><span>Màu sắc</span></a>
+        <a th:href="@{/admin/chat-lieu}"><i class="bi bi-layers"></i><span>Chất liệu</span></a>
+        <a th:href="@{/admin/kieu-dang}"><i class="bi bi-bounding-box"></i><span>Kiểu dáng</span></a>
+        <p class="nav-group-label">Kinh doanh</p>
+        <a th:href="@{/nhan-vien/ban-hang-tai-quay(menu=true)}"><i class="bi bi-shop"></i><span>Bán hàng tại quầy</span></a>
+        <a th:href="@{/admin/khach-hang}"><i class="bi bi-people"></i><span>Khách hàng</span></a>
+        <a th:href="@{/admin/nap-tien}"><i class="bi bi-wallet2"></i><span>Yêu cầu nạp tiền</span></a>
+        <a th:href="@{/admin/hoa-don}"><i class="bi bi-receipt"></i><span>Hóa đơn</span></a>
+        <a class="active" th:href="${basePath}"><i class="bi bi-arrow-counterclockwise"></i><span>Yêu cầu trả hàng</span></a>
+        <a th:href="@{/admin/ma-giam-gia}"><i class="bi bi-percent"></i><span>Mã giảm giá</span></a>
+        <a th:href="@{/admin/dot-giam-gia}"><i class="bi bi-calendar2-week"></i><span>Đợt giảm giá</span></a>
+        <a th:href="@{/admin/chat}"><i class="bi bi-chat-dots"></i><span>Chat khách hàng</span></a>
+    </aside>
+    <div class="admin-main">
+        <header class="admin-topbar">
+            <div>
+                <p class="breadcrumb">Admin / Nhân viên</p>
+                <h1>Yêu cầu trả hàng</h1>
+            </div>
+            <div class="admin-user"></div>
+        </header>
+        <div class="admin-content">
+            <div class="alert success" th:if="${success}" th:text="${success}"></div>
+            <div class="alert error" th:if="${error}" th:text="${error}"></div>
+            <div class="card">
+                <p class="section-title">Danh sách yêu cầu trả hàng</p>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Mã yêu cầu</th>
+                            <th>Mã đơn</th>
+                            <th>Khách hàng</th>
+                            <th>Ngày tạo</th>
+                            <th>Lý do</th>
+                            <th>Trạng thái</th>
+                            <th>Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:if="${#lists.isEmpty(items)}"><td colspan="7" class="empty-state">Chưa có yêu cầu trả hàng.</td></tr>
+                        <tr th:each="item : ${items}">
+                            <td th:text="${item.maYeuCau}">TH123</td>
+                            <td th:text="${'#' + item.hoaDon.id}">#1</td>
+                            <td th:text="${item.hoaDon.tenNguoiNhanHienThi}">Khách hàng</td>
+                            <td th:text="${item.ngayTao != null ? #temporals.format(item.ngayTao, 'dd/MM/yyyy HH:mm') : 'Chưa có'}">12/07</td>
+                            <td th:text="${item.lyDo}">Sai size</td>
+                            <td><span class="status-pill warning" th:text="${item.trangThaiHienThi}">Chờ xác nhận</span></td>
+                            <td><a class="btn btn-sm btn-secondary" th:href="${basePath + '/' + item.id}">Xem</a></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="form-actions" th:if="${returnPage.totalPages > 1}" style="margin-top: 16px; align-items: center;">
+                    <a class="btn btn-secondary" th:if="${!returnPage.first}"
+                       th:href="${basePath + '?page=' + (returnPage.number - 1)}"><i class="bi bi-chevron-left"></i> Trang trước</a>
+                    <span class="muted" th:text="${'Trang ' + (returnPage.number + 1) + ' / ' + returnPage.totalPages}">Trang 1 / 1</span>
+                    <a class="btn btn-secondary" th:if="${!returnPage.last}"
+                       th:href="${basePath + '?page=' + (returnPage.number + 1)}">Trang sau <i class="bi bi-chevron-right"></i></a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<script th:src="@{/js/portal-tab-session.js}"></script>
+<script th:src="@{/js/gg-spa.js}"></script>
+</body>
+</html>

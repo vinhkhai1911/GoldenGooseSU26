@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đơn hàng | Gold Goose</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" th:href="@{/css/base.css}">
+    <link rel="stylesheet" th:href="@{/css/shop.css}">
+</head>
+<body>
+<main class="shop-shell">
+    <nav class="shop-topbar">
+        <a class="brand-mark" th:href="@{/mua-hang/san-pham}"><img th:src="@{/images/logo-golden-goose.png}" alt="Gold Goose"></a>
+        <div class="shop-nav">
+            <a class="wallet-balance" th:if="${loggedInCustomer}" th:href="@{/khach-hang/nap-tien(clientKey=${clientKey})}">
+                <i class="bi bi-wallet2"></i> Số dư quỹ:
+                <strong th:text="${#numbers.formatDecimal(customerBalance, 0, 'COMMA', 0, 'POINT') + ' đ'}">0 đ</strong>
+            </a>
+            <a th:href="${loggedInCustomer ? '/khach-hang?clientKey=' + clientKey : '/mua-hang/san-pham?clientKey=' + clientKey}">
+                <i class="bi bi-arrow-left"></i> Mua tiếp
+            </a>
+            <a class="cart-link" th:href="@{/khach-hang/gio-hang(clientKey=${clientKey})}">
+                <i class="bi bi-bag"></i> Giỏ hàng <span class="cart-badge" th:text="${cartItemCount}">0</span>
+            </a>
+            <a th:unless="${loggedInCustomer}" th:href="@{/mua-hang/dang-nhap(clientKey=${clientKey})}">
+                <i class="bi bi-box-arrow-in-right"></i> Đăng nhập
+            </a>
+            <a class="wallet-user" th:if="${loggedInCustomer}" th:href="@{/khach-hang(clientKey=${clientKey})}">
+                <i class="bi bi-person-fill"></i>
+                <span th:text="${currentUser.hoTen != null ? currentUser.hoTen : currentUser.email}">Khách hàng</span>
+            </a>
+            <form th:if="${loggedInCustomer}" th:action="@{/logout}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="portal" value="shopping">
+                <input type="hidden" name="clientKey" th:value="${clientKey}">
+                <button class="btn btn-ghost" type="submit" style="color: rgba(255,255,255,.82)">
+                    <i class="bi bi-box-arrow-right"></i> Đăng xuất
+                </button>
+            </form>
+        </div>
+    </nav>
+
+    <section class="shop-main">
+        <h1><i class="bi bi-receipt"></i> Đơn hàng của bạn</h1>
+        <p class="muted" th:if="${loggedInCustomer}" th:text="${currentUser.hoTen + ' - ' + currentUser.email}">Khách hàng</p>
+        <p class="muted" th:unless="${loggedInCustomer}">Đơn hàng khách lẻ theo phiên mua hàng hiện tại</p>
+
+        <div class="alert success" th:if="${success}" th:text="${success}"></div>
+        <div class="alert error" th:if="${error}" th:text="${error}"></div>
+
+        <div class="row-actions" style="margin-top: 18px; gap: 8px; flex-wrap: wrap;">
+            <a th:each="tab : ${orderStatusTabs}"
+               th:href="@{/khach-hang/don-hang(clientKey=${clientKey}, trangThai=${tab.key})}"
+               th:class="${selectedOrderStatus == tab.key} ? 'btn btn-sm btn-gold' : 'btn btn-sm btn-secondary'">
+                <span th:text="${tab.value}">Trạng thái</span>
+                <span th:text="${orderStatusCounts[tab.key]}">0</span>
+            </a>
+        </div>
+
+        <div class="table-wrap" style="margin-top: 16px;" th:unless="${selectedOrderStatus == 'tra-hang'}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Mã giảm giá</th>
+                    <th>Tổng tiền</th>
+                    <th>Thanh toán</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                    <th class="action-col">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(orders)}">
+                    <td colspan="7" class="empty-state">Không có đơn hàng trong trạng thái này.</td>
+                </tr>
+                <tr th:each="order : ${orders}">
+                    <td th:text="${'#' + order.id}">#1</td>
+                    <td th:text="${order.maGiamGia != null ? order.maGiamGia.maCode : 'Không áp dụng'}">WELCOME10</td>
+                    <td th:text="${order.tongTien != null ? #numbers.formatDecimal(order.tongTien, 0, 'COMMA', 0, 'POINT') + ' đ' : '0 đ'}">0 đ</td>
+                    <td>
+                        <span th:text="${order.phuongThucThanhToanHienThi}">Thanh toán khi nhận hàng</span>
+                        <br>
+                        <small class="muted" th:text="${order.trangThaiThanhToanHienThi}">Chưa thanh toán</small>
+                    </td>
+                    <td>
+                        <span th:class="${order.trangThaiDon == 'HUY' or order.trangThaiDon == 'HOAN_TRA'} ? 'status-pill inactive' : 'status-pill active'"
+                              th:text="${order.trangThaiHienThi}">Chờ xác nhận</span>
+                    </td>
+                    <td th:text="${order.ngayTao != null ? #temporals.format(order.ngayTao, 'dd/MM/yyyy HH:mm') : 'Chưa có'}">19/06/2026</td>
+                    <td class="action-col">
+                        <div class="row-actions">
+                            <a class="btn btn-sm btn-secondary"
+                               th:href="@{/khach-hang/don-hang/{id}(id=${order.id}, clientKey=${clientKey})}">Xem chi tiết</a>
+                            <form th:if="${order.trangThaiDon == 'CHO_XAC_NHAN' or order.trangThaiDon == 'DA_XAC_NHAN'}"
+                                  th:action="@{/khach-hang/don-hang/{id}/huy(id=${order.id}, clientKey=${clientKey})}"
+                                  method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <button class="btn btn-sm btn-danger" type="submit">Hủy đơn</button>
+                            </form>
+                            <form th:if="${order.trangThaiDon == 'DANG_GIAO'}"
+                                  th:action="@{/khach-hang/don-hang/{id}/da-nhan(id=${order.id}, clientKey=${clientKey})}"
+                                  method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                                <button class="btn btn-sm btn-gold" type="submit">Đã nhận hàng</button>
+                            </form>
+                            <a th:if="${order.trangThaiDon == 'HOAN_THANH'}"
+                               class="btn btn-sm btn-success"
+                               th:href="@{/khach-hang/don-hang/{id}/tra-hang(id=${order.id}, clientKey=${clientKey})}">Trả hàng</a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="table-wrap" style="margin-top: 16px;" th:if="${selectedOrderStatus == 'tra-hang'}">
+            <table>
+                <thead>
+                <tr>
+                    <th>Mã yêu cầu</th>
+                    <th>Đơn hàng</th>
+                    <th>Lý do</th>
+                    <th>Số tiền hoàn</th>
+                    <th>Trạng thái</th>
+                    <th>Ngày tạo</th>
+                    <th class="action-col">Thao tác</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(returnRequests)}">
+                    <td colspan="7" class="empty-state">Bạn chưa có yêu cầu trả hàng nào.</td>
+                </tr>
+                <tr th:each="item : ${returnRequests}">
+                    <td th:text="${item.maYeuCau}">TH123</td>
+                    <td th:text="${'#' + item.hoaDon.id}">#1</td>
+                    <td th:text="${item.lyDo}">Sai size</td>
+                    <td th:text="${#numbers.formatDecimal(item.soTienHoan, 0, 'COMMA', 0, 'POINT') + ' đ'}">0 đ</td>
+                    <td><span class="status-pill active" th:text="${item.trangThaiHienThi}">Chờ xác nhận</span></td>
+                    <td th:text="${item.ngayTao != null ? #temporals.format(item.ngayTao, 'dd/MM/yyyy HH:mm') : 'Chưa có'}">14/07/2026</td>
+                    <td class="action-col">
+                        <a class="btn btn-sm btn-secondary"
+                           th:href="@{/khach-hang/tra-hang/{id}(id=${item.id}, clientKey=${clientKey})}">Xem</a>
+                        <a class="btn btn-sm btn-secondary" th:if="${item.trangThai == 'DANG_GUI_HANG'}"
+                           th:href="@{/khach-hang/tra-hang/{id}(id=${item.id}, clientKey=${clientKey}, in=true)}"><i class="bi bi-printer"></i> In hóa đơn hoàn trả</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<script th:src="@{/js/portal-tab-session.js}"></script>
+<script th:src="@{/js/shopping-chatbot.js}"></script>
+<script th:src="@{/js/gg-spa.js}"></script>
+</body>
+</html>
